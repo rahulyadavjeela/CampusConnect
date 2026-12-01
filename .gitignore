@@ -1,0 +1,26 @@
+node_modules/
+.env
+database/*.db
+*.log
+logs/
+
+# Environment and secrets
+.env.*
+!.env.example
+
+# Dependencies and generated files
+node_modules/
+coverage/
+dist/
+build/
+
+# Database and logs
+database/*.db
+database/*.sqlite
+database/*.sqlite3
+*.log
+logs/
+
+# Operating system
+.DS_Store
+Thumbs.db

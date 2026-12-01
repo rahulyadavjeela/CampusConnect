@@ -1,0 +1,1 @@
+CampusConnect configuration is managed by Puppet.`n

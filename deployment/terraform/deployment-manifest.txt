@@ -1,0 +1,6 @@
+Project: CampusConnect
+Infrastructure managed using Terraform
+Application: Node.js and Express
+Database: SQLite
+Backend Port: 5000
+Configuration Status: Managed
