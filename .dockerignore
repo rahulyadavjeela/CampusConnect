@@ -1,0 +1,9 @@
+.git
+node_modules
+.env
+.env.*
+database
+logs
+screenshots
+report
+*.log
