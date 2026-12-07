@@ -7,7 +7,7 @@ on:
 
 jobs:
   build-and-deploy:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
 
     steps:
       - name: Checkout source
@@ -24,34 +24,31 @@ jobs:
       - name: Check backend syntax
         run: node --check server.js
 
-      - name: Build Docker image
-        run: docker build -t campusconnect:ci .
-
       - name: Deploy to AWS EC2
-        env:
-          EC2_HOST: ${{ secrets.EC2_HOST }}
-          EC2_USER: ${{ secrets.EC2_USER }}
-          EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
         run: |
-          mkdir -p ~/.ssh
-          printf '%s\n' "$EC2_SSH_KEY" > ~/.ssh/ec2_key
-          chmod 600 ~/.ssh/ec2_key
-          ssh-keyscan -H "$EC2_HOST" >> ~/.ssh/known_hosts
+          ssh -i "$HOME/.ssh/campusconnect-devops-key.pem" \
+            -o BatchMode=yes \
+            -o StrictHostKeyChecking=yes \
+            ubuntu@3.110.143.8 <<'REMOTE'
+              set -e
 
-          ssh -i ~/.ssh/ec2_key "$EC2_USER@$EC2_HOST" <<'REMOTE'
-            set -e
-            cd /opt/campusconnect
-            git pull origin main
-            docker build -t campusconnect:latest .
-            docker rm -f campusconnect || true
-            docker run -d \
-              --name campusconnect \
-              --restart unless-stopped \
-              --env-file /opt/campusconnect/.env.production \
-              -p 80:5000 \
-              -v /opt/campusconnect-data:/app/database \
-              campusconnect:latest
+              cd /opt/campusconnect
 
-            sleep 8
-            curl --fail http://127.0.0.1/api/health
+              git pull --ff-only origin main
+
+              sudo docker build -t campusconnect:latest .
+
+              sudo docker rm -f campusconnect || true
+
+              sudo docker run -d \
+                --name campusconnect \
+                --restart unless-stopped \
+                --env-file /opt/campusconnect/.env.production \
+                -p 80:5000 \
+                -v /opt/campusconnect-data:/app/database \
+                campusconnect:latest
+
+              sleep 8
+
+              curl --fail http://127.0.0.1/api/health
           REMOTE
