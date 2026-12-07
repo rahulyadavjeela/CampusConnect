@@ -1,135 +1,156 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CampusConnect - Smart Campus Portal</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10172a">
+<title>CampusConnect | Smart Campus Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
 <header class="navbar">
-    <a class="logo" href="#">Campus<span>Connect</span></a>
-    <nav>
-        <a href="#home">Home</a>
-        <a href="#features">Features</a>
-        <a href="#login">Login</a>
-    </nav>
+  <a class="logo" href="#home"><span class="logo-mark">C</span> Campus<span>Connect</span></a>
+  <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation">☰</button>
+  <nav id="mainNav">
+    <a href="#home">Home</a>
+    <a href="#features">Features</a>
+    <a href="#about">About</a>
+    <a href="#login" class="nav-login" id="navLogin">Login <span>↗</span></a>
+  </nav>
 </header>
 
+<main>
 <section class="hero" id="home">
-    <div class="hero-content">
-        <span class="eyebrow">SMART CAMPUS MANAGEMENT SYSTEM</span>
-        <h1>Your Campus.<br><span>One Digital Platform.</span></h1>
-        <p>Connect students and administrators through one platform for student information, attendance, announcements and campus events.</p>
-        <a href="#login" class="button">Explore CampusConnect</a>
+  <div class="hero-content reveal">
+    <div class="eyebrow"><span class="live-dot"></span> SMART CAMPUS MANAGEMENT PLATFORM</div>
+    <h1>One campus.<br><span>Endless possibilities.</span></h1>
+    <p>Bring your campus community together. Manage students, track attendance, share announcements and discover campus events — all from one connected platform.</p>
+    <div class="hero-actions">
+      <a href="#login" class="button primary-button">Get started <span>→</span></a>
+      <a href="#features" class="button secondary-button">Explore features</a>
     </div>
-    <div class="hero-card">
-        <div class="hero-icon">CC</div>
-        <h3>Campus Management</h3>
-        <p>Everything connected in one place.</p>
-        <div class="stat-row">
-            <div><strong>Students</strong><small>Management</small></div>
-            <div><strong>Notices</strong><small>Updates</small></div>
-            <div><strong>Events</strong><small>Activities</small></div>
+    <div class="hero-trust"><span class="trust-icon">✓</span> A smarter way to manage campus life</div>
+  </div>
+
+  <div class="hero-visual reveal">
+    <div class="visual-glow"></div>
+    <div class="preview-window">
+      <div class="preview-top">
+        <div class="window-dots"><i></i><i></i><i></i></div>
+        <span>CampusConnect / Overview</span>
+        <span class="preview-status">● Live</span>
+      </div>
+      <div class="preview-body">
+        <div class="preview-welcome"><div><small>YOUR CAMPUS AT A GLANCE</small><h3>Welcome to your campus</h3></div><div class="avatar">CC</div></div>
+        <div class="preview-stats">
+          <div class="mini-stat"><span class="mini-icon purple">♙</span><small>Students</small><strong>Management</strong></div>
+          <div class="mini-stat"><span class="mini-icon blue">▤</span><small>Attendance</small><strong>Tracking</strong></div>
+          <div class="mini-stat"><span class="mini-icon orange">◈</span><small>Campus</small><strong>Activities</strong></div>
         </div>
+        <div class="preview-bottom">
+          <div><small>YOUR DIGITAL CAMPUS</small><strong>Everything in one place.</strong></div>
+          <span class="preview-arrow">↗</span>
+        </div>
+        <div class="preview-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
     </div>
+    <div class="floating-card"><span class="float-check">✓</span><div><strong>Connected campus</strong><small>One platform, less hassle</small></div></div>
+  </div>
 </section>
 
-<section class="features" id="features">
-    <div class="section-heading">
-        <span class="eyebrow">OUR SERVICES</span>
-        <h2>Everything Your Campus Needs</h2>
-        <p>A unified system for everyday academic activities.</p>
-    </div>
-    <div class="feature-grid">
-        <article class="feature-card"><div class="feature-icon">01</div><h3>Student Management</h3><p>Manage student profiles and academic information.</p></article>
-        <article class="feature-card"><div class="feature-icon">02</div><h3>Attendance Tracking</h3><p>Maintain and view daily attendance records.</p></article>
-        <article class="feature-card"><div class="feature-icon">03</div><h3>Campus Notices</h3><p>Share academic announcements and updates.</p></article>
-        <article class="feature-card"><div class="feature-icon">04</div><h3>Campus Events</h3><p>Publish events and keep students informed.</p></article>
-    </div>
+<section class="features section" id="features">
+  <div class="section-heading reveal">
+    <span class="eyebrow">BUILT FOR CAMPUS LIFE</span>
+    <h2>Everything your campus needs.</h2>
+    <p>Simple tools that make everyday campus management easier and more connected.</p>
+  </div>
+  <div class="feature-grid">
+    <article class="feature-card reveal"><div class="feature-icon purple">♙</div><span class="feature-number">01 / PEOPLE</span><h3>Student Management</h3><p>Keep student profiles and academic information organised in one place.</p><span class="card-link">Explore portal <b>↗</b></span></article>
+    <article class="feature-card reveal"><div class="feature-icon blue">▤</div><span class="feature-number">02 / TRACKING</span><h3>Attendance Tracking</h3><p>Record and review attendance with a simple, accessible system.</p><span class="card-link">Stay informed <b>↗</b></span></article>
+    <article class="feature-card reveal"><div class="feature-icon orange">◈</div><span class="feature-number">03 / UPDATES</span><h3>Campus Notices</h3><p>Keep everyone updated with important academic announcements.</p><span class="card-link">Read updates <b>↗</b></span></article>
+    <article class="feature-card reveal"><div class="feature-icon green">✳</div><span class="feature-number">04 / COMMUNITY</span><h3>Campus Events</h3><p>Discover upcoming activities and stay involved in campus life.</p><span class="card-link">Discover events <b>↗</b></span></article>
+  </div>
 </section>
 
-<section class="login-section" id="login">
-    <div class="login-card">
-        <span class="eyebrow">PORTAL ACCESS</span>
-        <h2>Welcome Back</h2>
-        <p>Sign in or create your student account.</p>
+<section class="about-section" id="about">
+  <div class="about-inner reveal">
+    <div><span class="eyebrow">THE CAMPUSCONNECT DIFFERENCE</span><h2>Less complexity.<br><span>More connection.</span></h2></div>
+    <p>CampusConnect brings essential campus activities into one convenient digital space. Designed to help students and administrators stay organised, informed and connected.</p>
+  </div>
+  <div class="about-points">
+    <div><strong>01</strong><span>One central platform</span></div>
+    <div><strong>02</strong><span>Role-based access</span></div>
+    <div><strong>03</strong><span>Connected campus updates</span></div>
+  </div>
+</section>
 
-        <form id="loginForm">
-            <label>Email Address</label>
-            <input type="email" id="email" placeholder="Enter your email" required>
-            <label>Password</label>
-            <input type="password" id="password" placeholder="Enter your password" required>
-            <button type="submit" class="button full-button">Login</button>
-        </form>
+<section class="login-section section" id="login">
+  <div class="login-intro reveal">
+    <span class="eyebrow">YOUR CAMPUS IS ONE CLICK AWAY</span>
+    <h2>Welcome to<br><span>your campus.</span></h2>
+    <p>Sign in to access your campus portal, stay updated and make the most of your campus experience.</p>
+    <div class="login-benefit"><span>✓</span> Secure account access</div>
+    <div class="login-benefit"><span>✓</span> Personalised campus information</div>
+    <div class="login-benefit"><span>✓</span> Notices, attendance and events</div>
+  </div>
 
-        <p class="switch-text">New student? <button id="showRegister" class="text-button">Create account</button></p>
+  <div class="login-card reveal" id="authCard">
+    <div class="auth-tabs"><button class="auth-tab active" id="loginTab" type="button">Sign in</button><button class="auth-tab" id="registerTab" type="button">Create account</button></div>
+    <div class="auth-heading"><h2 id="authTitle">Welcome back</h2><p id="authSubtitle">Enter your details to access your account.</p></div>
 
-        <form id="registerForm" class="hidden">
-            <label>Full Name</label>
-            <input type="text" id="regName" required>
-            <label>Email</label>
-            <input type="email" id="regEmail" required>
-            <label>Password (minimum 8 characters)</label>
-            <input type="password" id="regPassword" minlength="8" required>
-            <button type="submit" class="button full-button">Register</button>
-            <button type="button" id="showLogin" class="text-button">Back to login</button>
-        </form>
-        <p id="authMessage" class="message"></p>
-    </div>
+    <form id="loginForm">
+      <label for="email">Email address</label>
+      <input type="email" id="email" placeholder="you@example.com" autocomplete="email" required>
+      <label for="password">Password</label>
+      <input type="password" id="password" placeholder="Enter your password" autocomplete="current-password" required>
+      <button type="submit" class="button primary-button full-button" id="loginSubmit">Sign in to portal <span>→</span></button>
+    </form>
+
+    <form id="registerForm" class="hidden">
+      <label for="regName">Full name</label>
+      <input type="text" id="regName" placeholder="Your full name" autocomplete="name" required>
+      <label for="regEmail">Email address</label>
+      <input type="email" id="regEmail" placeholder="you@example.com" autocomplete="email" required>
+      <label for="regPassword">Password</label>
+      <input type="password" id="regPassword" placeholder="At least 8 characters" minlength="8" autocomplete="new-password" required>
+      <button type="submit" class="button primary-button full-button">Create account <span>→</span></button>
+    </form>
+    <p id="authMessage" class="message" role="status" aria-live="polite"></p>
+    <div class="auth-footnote"><span>♢</span> CampusConnect · Smart campus access</div>
+  </div>
 </section>
 
 <section id="dashboard" class="dashboard hidden">
-    <div class="dashboard-header">
-        <div><span class="eyebrow">CAMPUS PORTAL</span><h2 id="welcomeText">Dashboard</h2></div>
-        <button id="logoutButton" class="logout-button">Logout</button>
-    </div>
+  <div class="dashboard-header">
+    <div><span class="eyebrow">YOUR DIGITAL CAMPUS</span><h2 id="welcomeText">Dashboard</h2><p>Here's what's happening on your campus.</p></div>
+    <button id="logoutButton" class="logout-button">↪ Sign out</button>
+  </div>
+  <div class="dashboard-grid">
+    <article class="panel"><div class="panel-heading"><span class="feature-icon blue">▤</span><h3>Attendance</h3></div><div id="attendanceList">Loading attendance...</div></article>
+    <article class="panel"><div class="panel-heading"><span class="feature-icon orange">◈</span><h3>Campus Notices</h3></div><div id="noticeList">Loading notices...</div></article>
+    <article class="panel"><div class="panel-heading"><span class="feature-icon green">✳</span><h3>Upcoming Events</h3></div><div id="eventList">Loading events...</div></article>
 
-    <div class="dashboard-grid">
-        <article class="panel"><h3>Attendance</h3><div id="attendanceList">No records.</div></article>
-        <article class="panel"><h3>Campus Notices</h3><div id="noticeList">No notices.</div></article>
-        <article class="panel"><h3>Upcoming Events</h3><div id="eventList">No events.</div></article>
-
-        <article class="panel admin-panel hidden" id="adminPanel">
-            <h3>Admin Controls</h3>
-            <form id="noticeForm">
-                <input id="noticeTitle" placeholder="Notice title" required>
-                <textarea id="noticeContent" placeholder="Notice details" required></textarea>
-                <button class="button">Publish Notice</button>
-            </form>
-            <hr>
-            <form id="eventForm">
-                <input id="eventTitle" placeholder="Event title" required>
-                <textarea id="eventDescription" placeholder="Event description" required></textarea>
-                <input id="eventDate" type="date" required>
-                <button class="button">Create Event</button>
-            </form>
-            <hr>
-            <h3>Student Records</h3>
-            <div id="studentList"></div>
-        </article>
-
-        <article class="panel admin-panel hidden" id="attendanceAdmin">
-            <h3>Record Attendance</h3>
-            <form id="attendanceForm">
-                <input id="attendanceStudentId" type="number" placeholder="Student ID" required>
-                <input id="attendanceSubject" placeholder="Subject" required>
-                <input id="attendanceDate" type="date" required>
-                <select id="attendanceStatus"><option>Present</option><option>Absent</option></select>
-                <button class="button">Save Attendance</button>
-            </form>
-        </article>
-    </div>
+    <article class="panel admin-panel hidden" id="adminPanel">
+      <div class="panel-heading"><span class="feature-icon purple">＋</span><h3>Publish a notice</h3></div>
+      <form id="noticeForm"><input id="noticeTitle" placeholder="Notice title" required><textarea id="noticeContent" placeholder="Write your announcement..." required></textarea><button class="button primary-button">Publish notice →</button></form>
+      <hr><div class="panel-heading"><h3>Create an event</h3></div>
+      <form id="eventForm"><input id="eventTitle" placeholder="Event title" required><textarea id="eventDescription" placeholder="Event description" required></textarea><label for="eventDate">Event date</label><input id="eventDate" type="date" required><button class="button primary-button">Create event →</button></form>
+      <hr><h3>Student records</h3><div id="studentList"></div>
+    </article>
+    <article class="panel admin-panel hidden" id="attendanceAdmin">
+      <div class="panel-heading"><span class="feature-icon blue">✓</span><h3>Record attendance</h3></div>
+      <form id="attendanceForm"><input id="attendanceStudentId" type="number" placeholder="Student ID" required><input id="attendanceSubject" placeholder="Subject" required><label for="attendanceDate">Date</label><input id="attendanceDate" type="date" required><select id="attendanceStatus"><option>Present</option><option>Absent</option></select><button class="button primary-button">Save attendance →</button></form>
+    </article>
+  </div>
 </section>
+</main>
 
-<footer>
-    <h3>CampusConnect</h3>
-    <p>Smart Campus Management Portal</p>
-    <p>INT333 - DevOps Advanced Configuration Management</p>
-    <p>© 2026 CampusConnect Project</p>
-</footer>
-
+<footer><a class="logo footer-logo" href="#home"><span class="logo-mark">C</span> Campus<span>Connect</span></a><p>Smart Campus Management Portal</p><p>INT333 · DevOps Advanced Configuration Management</p><small>© 2026 CampusConnect. Built for a smarter campus.</small></footer>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script src="script.js"></script>
 </body>
 </html>
