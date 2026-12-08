@@ -1,0 +1,136 @@
+---
+- name: Configure CampusConnect EC2 host
+  hosts: campusconnect
+  become: true
+
+  vars:
+    app_dir: /opt/campusconnect
+    data_dir: /opt/campusconnect-data
+    backup_dir: /opt/campusconnect-backups
+    health_url_local: http://127.0.0.1:5000/api/health
+    health_url_proxy: http://127.0.0.1/api/health
+
+  tasks:
+    - name: Install required system packages
+      ansible.builtin.apt:
+        name:
+          - nginx
+          - curl
+          - docker-compose-v2
+          - sqlite3
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Ensure Docker service is running and enabled
+      ansible.builtin.service:
+        name: docker
+        state: started
+        enabled: true
+
+    - name: Verify Docker daemon is responsive
+      ansible.builtin.command: docker info
+      changed_when: false
+
+    - name: Ensure application directories exist
+      ansible.builtin.file:
+        path: "{{ item.path }}"
+        state: directory
+        owner: "{{ item.owner }}"
+        group: "{{ item.group }}"
+        mode: "{{ item.mode }}"
+      loop:
+        - { path: "{{ app_dir }}", owner: "ubuntu", group: "ubuntu", mode: "0755" }
+        - { path: "{{ data_dir }}", owner: "root", group: "root", mode: "0755" }
+        - { path: "{{ backup_dir }}", owner: "ubuntu", group: "ubuntu", mode: "0755" }
+
+    - name: Verify production environment file exists without exposing contents
+      ansible.builtin.stat:
+        path: "{{ app_dir }}/.env.production"
+      register: env_prod_stat
+      no_log: true
+
+    - name: Fail if .env.production is missing on EC2
+      ansible.builtin.fail:
+        msg: "Missing {{ app_dir }}/.env.production on target host."
+      when: not env_prod_stat.stat.exists
+
+    - name: Install CampusConnect Nginx reverse proxy configuration
+      ansible.builtin.copy:
+        src: ../nginx/campusconnect.conf
+        dest: /etc/nginx/sites-available/campusconnect
+        owner: root
+        group: root
+        mode: "0644"
+      notify: Reload nginx
+
+    - name: Enable CampusConnect Nginx site
+      ansible.builtin.file:
+        src: /etc/nginx/sites-available/campusconnect
+        dest: /etc/nginx/sites-enabled/campusconnect
+        state: link
+      notify: Reload nginx
+
+    - name: Remove default Nginx site
+      ansible.builtin.file:
+        path: /etc/nginx/sites-enabled/default
+        state: absent
+      notify: Reload nginx
+
+    - name: Validate Nginx configuration before starting or reloading
+      ansible.builtin.command: nginx -t
+      changed_when: false
+
+    - name: Ensure Nginx service is running and enabled
+      ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: true
+
+    - name: Flush handlers to apply Nginx changes before health verification
+      ansible.builtin.meta: flush_handlers
+
+    - name: Check running CampusConnect container
+      ansible.builtin.command: docker inspect -f '{{ "{{.State.Running}}" }}' campusconnect
+      register: container_state
+      changed_when: false
+
+    - name: Assert CampusConnect container is running
+      ansible.builtin.assert:
+        that:
+          - container_state.stdout | trim == "true"
+        fail_msg: "CampusConnect Docker container is not running."
+
+    - name: Verify direct backend health endpoint on localhost:5000
+      ansible.builtin.uri:
+        url: "{{ health_url_local }}"
+        method: GET
+        return_content: true
+        status_code: 200
+      register: backend_health
+
+    - name: Verify Nginx proxied health endpoint on port 80
+      ansible.builtin.uri:
+        url: "{{ health_url_proxy }}"
+        method: GET
+        return_content: true
+        status_code: 200
+      register: proxy_health
+
+    - name: Assert both health responses report success
+      ansible.builtin.assert:
+        that:
+          - backend_health.json.success is true
+          - proxy_health.json.success is true
+        fail_msg: "CampusConnect health endpoint did not return success=true."
+
+  handlers:
+    - name: Reload nginx
+      ansible.builtin.command: nginx -t
+      changed_when: false
+      notify: Restart nginx service
+
+    - name: Restart nginx service
+      ansible.builtin.service:
+        name: nginx
+        state: reloaded

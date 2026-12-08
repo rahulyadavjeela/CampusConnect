@@ -1,0 +1,20 @@
+services:
+  campusconnect:
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+    image: campusconnect:latest
+    container_name: campusconnect
+    restart: unless-stopped
+    env_file:
+      - ../../.env.production
+    ports:
+      - "127.0.0.1:5000:5000"
+    volumes:
+      - ${CAMPUSCONNECT_DATA_DIR:-/opt/campusconnect-data}:/app/database
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s

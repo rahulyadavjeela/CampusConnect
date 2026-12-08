@@ -139,11 +139,29 @@
       <form id="noticeForm"><input id="noticeTitle" placeholder="Notice title" required><textarea id="noticeContent" placeholder="Write your announcement..." required></textarea><button class="button primary-button">Publish notice →</button></form>
       <hr><div class="panel-heading"><h3>Create an event</h3></div>
       <form id="eventForm"><input id="eventTitle" placeholder="Event title" required><textarea id="eventDescription" placeholder="Event description" required></textarea><label for="eventDate">Event date</label><input id="eventDate" type="date" required><button class="button primary-button">Create event →</button></form>
+      <hr><h3>Add a student</h3>
+      <form id="createStudentForm">
+        <input id="newStudentName" placeholder="Student full name" required>
+        <input id="newStudentEmail" type="email" placeholder="Student email address" required>
+        <input id="newStudentPassword" type="password" minlength="8" placeholder="Temporary password (8+ characters)" required>
+        <button class="button primary-button" type="submit">Add student →</button>
+      </form>
       <hr><h3>Student records</h3><div id="studentList"></div>
     </article>
     <article class="panel admin-panel hidden" id="attendanceAdmin">
       <div class="panel-heading"><span class="feature-icon blue">✓</span><h3>Record attendance</h3></div>
-      <form id="attendanceForm"><input id="attendanceStudentId" type="number" placeholder="Student ID" required><input id="attendanceSubject" placeholder="Subject" required><label for="attendanceDate">Date</label><input id="attendanceDate" type="date" required><select id="attendanceStatus"><option>Present</option><option>Absent</option></select><button class="button primary-button">Save attendance →</button></form>
+      <form id="attendanceForm">
+        <label for="attendanceStudentId">Select student</label>
+        <select id="attendanceStudentId" required><option value="">Loading students...</option></select>
+        <input id="attendanceSubject" placeholder="Subject" required>
+        <label for="attendanceDate">Date</label><input id="attendanceDate" type="date" required>
+        <select id="attendanceStatus"><option>Present</option><option>Absent</option></select>
+        <button class="button primary-button">Save attendance →</button>
+      </form>
+      <hr><h3>View student attendance</h3>
+      <select id="attendanceViewStudent"><option value="">Select a student</option></select>
+      <button id="viewAttendanceButton" type="button" class="button secondary-button">View records</button>
+      <div id="adminAttendanceRecords"></div>
     </article>
   </div>
 </section>

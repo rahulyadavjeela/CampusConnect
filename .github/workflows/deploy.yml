@@ -24,31 +24,161 @@ jobs:
       - name: Check backend syntax
         run: node --check server.js
 
-      - name: Deploy to AWS EC2
+      - name: Validate Docker build
         run: |
-          ssh -i "$HOME/.ssh/campusconnect-devops-key.pem" \
+          if command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then
+            docker build -t campusconnect:ci-build .
+          elif command -v docker.exe >/dev/null 2>&1 && docker.exe info >/dev/null 2>&1; then
+            docker.exe build -t campusconnect:ci-build .
+          else
+            echo "Local runner Docker daemon unavailable; Docker build will be validated on EC2 candidate build."
+          fi
+
+      - name: Deploy safely to AWS EC2 with health check and rollback
+        env:
+          EC2_HOST_VAR: ${{ vars.EC2_HOST }}
+          EC2_HOST_SECRET: ${{ secrets.EC2_HOST }}
+          EC2_USER_VAR: ${{ vars.EC2_USER }}
+          EC2_SSH_KEY_SECRET: ${{ secrets.EC2_SSH_KEY }}
+          EC2_KNOWN_HOSTS_SECRET: ${{ secrets.EC2_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+
+          EC2_HOST="${EC2_HOST_SECRET:-$EC2_HOST_VAR}"
+          EC2_USER="${EC2_USER_VAR:-ubuntu}"
+
+          if [ -z "$EC2_HOST" ]; then
+            echo "ERROR: Set EC2_HOST in GitHub Actions repository variables or secrets."
+            exit 1
+          fi
+
+          KEY_FILE="$HOME/.ssh/campusconnect-devops-key.pem"
+          TEMP_KEY=""
+          TEMP_KNOWN_HOSTS=""
+          cleanup() {
+            rm -f "${TEMP_KEY:-}" "${TEMP_KNOWN_HOSTS:-}"
+          }
+          trap cleanup EXIT
+
+          if [ -n "$EC2_SSH_KEY_SECRET" ]; then
+            TEMP_KEY="$(mktemp)"
+            printf '%s\n' "$EC2_SSH_KEY_SECRET" > "$TEMP_KEY"
+            chmod 600 "$TEMP_KEY"
+            KEY_FILE="$TEMP_KEY"
+          fi
+
+          if [ ! -r "$KEY_FILE" ]; then
+            echo "ERROR: SSH key not found at $KEY_FILE and EC2_SSH_KEY secret is not set."
+            exit 1
+          fi
+
+          KNOWN_HOSTS_OPT=""
+          if [ -n "$EC2_KNOWN_HOSTS_SECRET" ]; then
+            TEMP_KNOWN_HOSTS="$(mktemp)"
+            printf '%s\n' "$EC2_KNOWN_HOSTS_SECRET" > "$TEMP_KNOWN_HOSTS"
+            chmod 600 "$TEMP_KNOWN_HOSTS"
+            KNOWN_HOSTS_OPT="-o UserKnownHostsFile=$TEMP_KNOWN_HOSTS"
+          elif ! ssh-keygen -F "$EC2_HOST" >/dev/null 2>&1; then
+            echo "ERROR: Host $EC2_HOST not found in ~/.ssh/known_hosts and EC2_KNOWN_HOSTS secret is not set."
+            exit 1
+          fi
+
+          ssh -i "$KEY_FILE" \
             -o BatchMode=yes \
             -o StrictHostKeyChecking=yes \
-            ubuntu@3.110.143.8 <<'REMOTE'
-              set -e
+            $KNOWN_HOSTS_OPT \
+            "${EC2_USER}@${EC2_HOST}" <<'REMOTE'
+              set -euo pipefail
 
               cd /opt/campusconnect
+              sudo mkdir -p /opt/campusconnect-backups
+
+              TIMESTAMP="$(date +%Y%m%d-%H%M%S)"
+              if [ -f /opt/campusconnect-data/campusconnect.db ]; then
+                if command -v sqlite3 >/dev/null 2>&1; then
+                  sudo sqlite3 /opt/campusconnect-data/campusconnect.db ".backup '/opt/campusconnect-backups/campusconnect-${TIMESTAMP}.db'"
+                else
+                  sudo cp /opt/campusconnect-data/campusconnect.db "/opt/campusconnect-backups/campusconnect-${TIMESTAMP}.db"
+                fi
+              fi
 
               git pull --ff-only origin main
 
-              sudo docker build -t campusconnect:latest .
+              sudo docker compose -f /opt/campusconnect/deployment/docker/docker-compose.yml config --quiet
 
-              sudo docker rm -f campusconnect || true
+              if sudo docker image inspect campusconnect:latest >/dev/null 2>&1; then
+                sudo docker tag campusconnect:latest campusconnect:rollback
+              fi
 
+              sudo docker build -t campusconnect:candidate .
+
+              sudo docker rm -f campusconnect-candidate >/dev/null 2>&1 || true
               sudo docker run -d \
-                --name campusconnect \
-                --restart unless-stopped \
+                --name campusconnect-candidate \
                 --env-file /opt/campusconnect/.env.production \
-                -p 80:5000 \
+                -p 127.0.0.1:5001:5000 \
                 -v /opt/campusconnect-data:/app/database \
-                campusconnect:latest
+                campusconnect:candidate
 
-              sleep 8
+              HEALTH_OK=0
+              for i in $(seq 1 15); do
+                if curl -fsS http://127.0.0.1:5001/api/health | grep -q '"success":true'; then
+                  HEALTH_OK=1
+                  break
+                fi
+                sleep 2
+              done
 
-              curl --fail http://127.0.0.1/api/health
+              if [ "$HEALTH_OK" -ne 1 ]; then
+                echo "Candidate container failed health check; keeping existing container running."
+                sudo docker logs --tail 30 campusconnect-candidate || true
+                sudo docker rm -f campusconnect-candidate >/dev/null 2>&1 || true
+                exit 1
+              fi
+
+              sudo docker rm -f campusconnect-candidate >/dev/null 2>&1 || true
+              sudo docker tag campusconnect:candidate campusconnect:latest
+              sudo docker rmi campusconnect:candidate >/dev/null 2>&1 || true
+
+              rollback_live() {
+                echo "Attempting rollback to previous container image..."
+                sudo docker rm -f campusconnect >/dev/null 2>&1 || true
+                if sudo docker image inspect campusconnect:rollback >/dev/null 2>&1; then
+                  sudo docker tag campusconnect:rollback campusconnect:latest
+                  if ! sudo docker compose -f /opt/campusconnect/deployment/docker/docker-compose.yml up -d --no-build; then
+                    sudo docker run -d \
+                      --name campusconnect \
+                      --restart unless-stopped \
+                      --env-file /opt/campusconnect/.env.production \
+                      -p 127.0.0.1:5000:5000 \
+                      -v /opt/campusconnect-data:/app/database \
+                      campusconnect:rollback
+                  fi
+                fi
+              }
+
+              sudo docker rm -f campusconnect >/dev/null 2>&1 || true
+
+              if ! sudo docker compose -f /opt/campusconnect/deployment/docker/docker-compose.yml up -d --no-build; then
+                rollback_live
+                exit 1
+              fi
+
+              FINAL_OK=0
+              for i in $(seq 1 15); do
+                if curl -fsS http://127.0.0.1:5000/api/health >/dev/null && curl -fsS http://127.0.0.1/api/health | grep -q '"success":true'; then
+                  FINAL_OK=1
+                  break
+                fi
+                sleep 2
+              done
+
+              if [ "$FINAL_OK" -ne 1 ]; then
+                echo "Live verification failed after swap."
+                rollback_live
+                exit 1
+              fi
+
+              sudo docker ps --filter name=campusconnect
+              curl -fsS http://127.0.0.1/api/health
           REMOTE

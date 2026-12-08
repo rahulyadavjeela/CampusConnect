@@ -105,12 +105,34 @@ $("registerForm").addEventListener("submit", async event => {
     $("registerForm").reset();
     setAuthMode("login");
     $("email").value = registeredEmail;
-    message("Account created successfully. Please sign in.", "success");
+    message("Account created. Check your inbox and verify your email before signing in.", "success");
   } catch (error) {
     message(error.message);
   } finally {
     button.disabled = false;
     button.innerHTML = "Create account <span>→</span>";
+  }
+});
+
+// Allow students to request another verification email after a failed unverified login.
+const resendVerificationButton = document.createElement("button");
+resendVerificationButton.type = "button";
+resendVerificationButton.className = "button secondary-button";
+resendVerificationButton.textContent = "Resend verification email";
+resendVerificationButton.hidden = true;
+$("authMessage").insertAdjacentElement("afterend",resendVerificationButton);
+
+resendVerificationButton.addEventListener("click",async () => {
+  try {
+    const email = $("email").value.trim();
+    if (!email) throw new Error("Enter your email address first.");
+    const result = await request("/resend-verification",{
+      method:"POST",
+      body:JSON.stringify({email})
+    });
+    message(result.message,"success");
+  } catch(error) {
+    message(error.message);
   }
 });
 
@@ -140,6 +162,7 @@ $("loginForm").addEventListener("submit", async event => {
     notify("Welcome to CampusConnect, " + currentUser.name + "!");
   } catch (error) {
     message(error.message);
+    resendVerificationButton.hidden = !error.message.toLowerCase().includes("verify your email");
   } finally {
     button.disabled = false;
     button.innerHTML = 'Sign in to portal <span>→</span>';
@@ -256,12 +279,19 @@ async function loadStudents() {
   const container = $("studentList");
   container.replaceChildren();
 
+  const attendanceSelect = $("attendanceStudentId");
+  const viewSelect = $("attendanceViewStudent");
+  attendanceSelect.replaceChildren(new Option("Select a student",""));
+  viewSelect.replaceChildren(new Option("Select a student",""));
+
   if (!data.students?.length) {
     container.textContent = "No students registered.";
     return;
   }
 
   data.students.forEach(student => {
+    attendanceSelect.add(new Option(`${student.name} (ID: ${student.id})`,student.id));
+    viewSelect.add(new Option(`${student.name} (ID: ${student.id})`,student.id));
     const item = document.createElement("div");
     item.className = "record";
 
@@ -269,7 +299,7 @@ async function loadStudents() {
     name.textContent = student.name;
 
     const email = document.createElement("small");
-    email.textContent = `${student.email} | ID: ${student.id}`;
+    email.textContent = `${student.email} | ID: ${student.id} | ${student.email_verified ? "Verified" : "Unverified"}`;
 
     const button = document.createElement("button");
     button.className = "delete-button";
@@ -280,6 +310,56 @@ async function loadStudents() {
     container.append(item);
   });
 }
+
+$("createStudentForm").addEventListener("submit",async event => {
+  event.preventDefault();
+  const button = $("createStudentForm").querySelector('button[type="submit"]');
+  button.disabled = true;
+  try {
+    const result = await request("/students",{
+      method:"POST",
+      body:JSON.stringify({
+        name:$("newStudentName").value.trim(),
+        email:$("newStudentEmail").value.trim(),
+        password:$("newStudentPassword").value
+      })
+    });
+    $("createStudentForm").reset();
+    await loadStudents();
+    notify(result.message);
+  } catch(error) {
+    notify(error.message);
+  } finally {
+    button.disabled = false;
+  }
+});
+
+async function loadAttendanceForStudent() {
+  const studentId = Number($("attendanceViewStudent").value);
+  const container = $("adminAttendanceRecords");
+  container.replaceChildren();
+  if (!studentId) {
+    container.textContent = "Select a student to view attendance.";
+    return;
+  }
+  try {
+    const data = await request(`/attendance?student_id=${studentId}`);
+    if (!data.attendance?.length) {
+      container.textContent = "No attendance records for this student.";
+      return;
+    }
+    data.attendance.forEach(record => {
+      const item = document.createElement("div");
+      item.className = "record";
+      item.textContent = `${record.subject} | ${record.date} | ${record.status}`;
+      container.append(item);
+    });
+  } catch(error) {
+    container.textContent = error.message;
+  }
+}
+
+$("viewAttendanceButton").addEventListener("click",loadAttendanceForStudent);
 
 $("noticeForm").addEventListener("submit", async event => {
   event.preventDefault();

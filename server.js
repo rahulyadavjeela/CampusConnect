@@ -1,4 +1,4 @@
-﻿require("dotenv").config();
+require("dotenv").config();
 
 const express = require("express");
 const cors = require("cors");
@@ -7,6 +7,8 @@ const fs = require("fs");
 const Database = require("better-sqlite3");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
+const crypto = require("crypto");
+const nodemailer = require("nodemailer");
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -62,6 +64,71 @@ CREATE TABLE IF NOT EXISTS events (
 );
 `);
 
+
+// Safe migration: existing accounts remain verified.
+const userColumns = db.prepare("PRAGMA table_info(users)").all();
+if (!userColumns.some(column => column.name === "email_verified")) {
+    db.exec("ALTER TABLE users ADD COLUMN email_verified INTEGER NOT NULL DEFAULT 1");
+}
+
+db.exec(`
+CREATE TABLE IF NOT EXISTS email_verification_tokens (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    token_hash TEXT NOT NULL UNIQUE,
+    expires_at INTEGER NOT NULL,
+    FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+`);
+
+const mailer = nodemailer.createTransport({
+    host: process.env.SMTP_HOST,
+    port: Number(process.env.SMTP_PORT || 465),
+    secure: process.env.SMTP_SECURE === "true" || Number(process.env.SMTP_PORT) === 465,
+    auth: {
+        user: process.env.SMTP_USER,
+        pass: process.env.SMTP_PASS
+    }
+});
+
+function makeVerificationToken(userId) {
+    const token = crypto.randomBytes(32).toString("hex");
+    const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
+    const expiresAt = Date.now() + 24 * 60 * 60 * 1000;
+
+    db.prepare("DELETE FROM email_verification_tokens WHERE user_id=?").run(userId);
+    db.prepare(`
+        INSERT INTO email_verification_tokens(user_id,token_hash,expires_at)
+        VALUES(?,?,?)
+    `).run(userId, tokenHash, expiresAt);
+
+    return token;
+}
+
+async function sendVerificationEmail(user, token) {
+    if (!process.env.SMTP_HOST || !process.env.SMTP_USER ||
+        !process.env.SMTP_PASS || !process.env.APP_URL) {
+        throw new Error("SMTP settings are incomplete");
+    }
+
+    const link = `${process.env.APP_URL.replace(/\/+$/, "")}/api/verify-email?token=${encodeURIComponent(token)}`;
+
+    await mailer.sendMail({
+        from: process.env.SMTP_USER,
+        to: user.email,
+        subject: "Verify your CampusConnect account",
+        text: `Hello ${user.name}, verify your CampusConnect account using this link: ${link}\nThis link expires in 24 hours.`,
+        html: `
+            <div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;padding:28px">
+              <h2>Welcome to CampusConnect, ${user.name}!</h2>
+              <p>Please verify your email address to activate your account.</p>
+              <p><a href="${link}" style="display:inline-block;padding:13px 22px;background:#635bdb;color:white;text-decoration:none;border-radius:8px">Verify email address</a></p>
+              <p>This link expires in 24 hours.</p>
+            </div>
+        `
+    });
+}
+
 const adminEmail = "admin@campusconnect.com";
 
 if (!db.prepare("SELECT id FROM users WHERE email=?").get(adminEmail)) {
@@ -112,30 +179,46 @@ app.get("/api/health",(req,res) => {
     });
 });
 
-app.post("/api/register",(req,res) => {
+app.post("/api/register", async (req,res) => {
+    let newUserId = null;
+
     try {
         const {name,email,password} = req.body;
+        const cleanName = String(name || "").trim();
+        const cleanEmail = String(email || "").trim().toLowerCase();
 
-        if (!name || !email || !password || password.length < 8) {
+        if (!cleanName || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail) ||
+            !password || password.length < 8) {
             return res.status(400).json({
                 success:false,
-                message:"Enter name, email and password of at least 8 characters"
+                message:"Enter a valid email, name and password of at least 8 characters"
             });
         }
 
         const result = db.prepare(`
-            INSERT INTO users(name,email,password,role)
-            VALUES(?,?,?,'student')
-        `).run(
-            name.trim(),
-            email.trim().toLowerCase(),
-            bcrypt.hashSync(password,12)
-        );
+            INSERT INTO users(name,email,password,role,email_verified)
+            VALUES(?,?,?,'student',0)
+        `).run(cleanName,cleanEmail,bcrypt.hashSync(password,12));
+
+        newUserId = Number(result.lastInsertRowid);
+        const user = {id:newUserId,name:cleanName,email:cleanEmail};
+        const token = makeVerificationToken(newUserId);
+
+        try {
+            await sendVerificationEmail(user,token);
+        } catch (mailError) {
+            console.error("Verification email failed:", mailError.message);
+            db.prepare("DELETE FROM email_verification_tokens WHERE user_id=?").run(newUserId);
+            db.prepare("DELETE FROM users WHERE id=?").run(newUserId);
+            return res.status(503).json({
+                success:false,
+                message:"We could not send the verification email. Check the SMTP configuration and try again."
+            });
+        }
 
         res.status(201).json({
             success:true,
-            message:"Student registered",
-            studentId:result.lastInsertRowid
+            message:"Account created. Check your email for the verification link."
         });
     } catch(error) {
         if (error.code === "SQLITE_CONSTRAINT_UNIQUE") {
@@ -145,10 +228,53 @@ app.post("/api/register",(req,res) => {
             });
         }
 
-        res.status(500).json({
-            success:false,
-            message:"Registration failed"
-        });
+        console.error("Registration error:",error);
+        res.status(500).json({success:false,message:"Registration failed"});
+    }
+});
+
+app.get("/api/verify-email",(req,res) => {
+    const token = String(req.query.token || "");
+
+    if (!/^[a-f0-9]{64}$/i.test(token)) {
+        return res.status(400).send("Invalid verification link.");
+    }
+
+    const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
+    const record = db.prepare(`
+        SELECT user_id,expires_at FROM email_verification_tokens
+        WHERE token_hash=?
+    `).get(tokenHash);
+
+    if (!record || record.expires_at < Date.now()) {
+        if (record) {
+            db.prepare("DELETE FROM email_verification_tokens WHERE token_hash=?").run(tokenHash);
+        }
+        return res.status(400).send("This verification link is invalid or expired. Please register again or request a new link.");
+    }
+
+    db.prepare("UPDATE users SET email_verified=1 WHERE id=?").run(record.user_id);
+    db.prepare("DELETE FROM email_verification_tokens WHERE user_id=?").run(record.user_id);
+
+    res.send("<!doctype html><html><head><meta charset='utf-8'><title>Email verified</title></head><body style='font-family:Arial;text-align:center;padding:60px'><h1>Email verified successfully!</h1><p>Your CampusConnect account is now active. You can close this page and sign in.</p><a href='/#login'>Go to CampusConnect login</a></body></html>");
+});
+
+app.post("/api/resend-verification",async (req,res) => {
+    const email = String(req.body.email || "").trim().toLowerCase();
+    const user = db.prepare("SELECT id,name,email,email_verified FROM users WHERE email=? AND role='student'").get(email);
+
+    // Do not disclose whether an email address is registered.
+    if (!user || user.email_verified) {
+        return res.json({success:true,message:"If the account needs verification, an email will be sent."});
+    }
+
+    try {
+        const token = makeVerificationToken(user.id);
+        await sendVerificationEmail(user,token);
+        res.json({success:true,message:"Verification email sent. Check your inbox."});
+    } catch(error) {
+        console.error("Resend verification failed:",error.message);
+        res.status(503).json({success:false,message:"Could not send verification email. Try again later."});
     }
 });
 
@@ -170,6 +296,13 @@ app.post("/api/login",(req,res) => {
         return res.status(401).json({
             success:false,
             message:"Invalid email or password"
+        });
+    }
+
+    if (user.role === "student" && !user.email_verified) {
+        return res.status(403).json({
+            success:false,
+            message:"Please verify your email before signing in. You can request another verification email."
         });
     }
 
@@ -201,9 +334,45 @@ app.get("/api/me",authenticate,(req,res) => {
     res.json({success:true,user});
 });
 
+app.post("/api/students",authenticate,adminOnly,async (req,res) => {
+    try {
+        const name = String(req.body.name || "").trim();
+        const email = String(req.body.email || "").trim().toLowerCase();
+        const password = String(req.body.password || "");
+
+        if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 8) {
+            return res.status(400).json({success:false,message:"Enter a name, valid email and password of at least 8 characters"});
+        }
+
+        const result = db.prepare(`
+            INSERT INTO users(name,email,password,role,email_verified)
+            VALUES(?,?,?,'student',0)
+        `).run(name,email,bcrypt.hashSync(password,12));
+
+        const id = Number(result.lastInsertRowid);
+        try {
+            const token = makeVerificationToken(id);
+            await sendVerificationEmail({id,name,email},token);
+        } catch(mailError) {
+            db.prepare("DELETE FROM email_verification_tokens WHERE user_id=?").run(id);
+            db.prepare("DELETE FROM users WHERE id=?").run(id);
+            console.error("Student invitation email failed:",mailError.message);
+            return res.status(503).json({success:false,message:"Student was not created because the verification email could not be sent."});
+        }
+
+        res.status(201).json({success:true,message:"Student created. A verification email was sent.",studentId:id});
+    } catch(error) {
+        if (error.code === "SQLITE_CONSTRAINT_UNIQUE") {
+            return res.status(409).json({success:false,message:"Email already registered"});
+        }
+        console.error("Admin student creation error:",error);
+        res.status(500).json({success:false,message:"Could not create student"});
+    }
+});
+
 app.get("/api/students",authenticate,adminOnly,(req,res) => {
     const students = db.prepare(`
-        SELECT id,name,email FROM users
+        SELECT id,name,email,email_verified FROM users
         WHERE role='student' ORDER BY id DESC
     `).all();
 

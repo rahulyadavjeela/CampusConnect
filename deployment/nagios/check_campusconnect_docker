@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+CONTAINER_NAME="${1:-campusconnect}"
+
+if ! systemctl is-active --quiet docker; then
+  echo "CRITICAL: Docker service is not active"
+  exit 2
+fi
+
+STATUS_OUTPUT="$(sudo /usr/bin/docker inspect -f '{{.State.Running}}|{{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}' "$CONTAINER_NAME" 2>&1)" || {
+  echo "CRITICAL: Container $CONTAINER_NAME not found or docker inspect failed ($STATUS_OUTPUT)"
+  exit 2
+}
+
+RUNNING="${STATUS_OUTPUT%%|*}"
+HEALTH="${STATUS_OUTPUT##*|}"
+
+if [ "$RUNNING" != "true" ]; then
+  echo "CRITICAL: Container $CONTAINER_NAME is not running (running=$RUNNING)"
+  exit 2
+fi
+
+if [ "$HEALTH" = "unhealthy" ]; then
+  echo "CRITICAL: Container $CONTAINER_NAME healthcheck is unhealthy"
+  exit 2
+elif [ "$HEALTH" = "starting" ]; then
+  echo "WARNING: Container $CONTAINER_NAME healthcheck is starting"
+  exit 1
+fi
+
+echo "OK: Docker active and container $CONTAINER_NAME running (health=$HEALTH)"
+exit 0
