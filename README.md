@@ -66,6 +66,8 @@ CampusConnect/
 ├── .env.example                           # Non-secret environment variable template
 ├── Dockerfile                             # Multi-stage Node 22 build + HEALTHCHECK
 ├── package.json                           # Node dependencies and scripts
+├── scripts/
+│   └── seed-sample-attendance.js          # Optional dev script: 5-day timetable sample attendance
 ├── server.js                              # Express API, SQLite schema, JWT, Nodemailer
 ├── test-smtp.js                           # SMTP connection & auth verification helper
 ├── test-email-delivery.js                 # SMTP test email sender
@@ -121,7 +123,11 @@ CampusConnect/
    ```bash
    npm start
    ```
-5. Open `http://localhost:5000` and verify `http://localhost:5000/api/health`.
+5. Optionally populate a five-day realistic timetable attendance dataset for local development:
+   ```bash
+   node scripts/seed-sample-attendance.js --reset
+   ```
+6. Open `http://localhost:5000` and verify `http://localhost:5000/api/health`.
 
 ---
 

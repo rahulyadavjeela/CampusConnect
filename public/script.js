@@ -1144,6 +1144,8 @@ $("saveBulkAttendanceBtn")?.addEventListener("click", async () => {
       body: JSON.stringify({
         subject_id: subjectId,
         date,
+        start_time: $("markStartTime")?.value || "",
+        end_time: $("markEndTime")?.value || "",
         confirm_update: markSessionExists,
         records: markRosterState.map(r => ({ student_id: r.student_id, status: r.status }))
       })
@@ -1158,6 +1160,8 @@ $("saveBulkAttendanceBtn")?.addEventListener("click", async () => {
           body: JSON.stringify({
             subject_id: subjectId,
             date,
+            start_time: $("markStartTime")?.value || "",
+            end_time: $("markEndTime")?.value || "",
             confirm_update: true,
             records: markRosterState.map(r => ({ student_id: r.student_id, status: r.status }))
           })
@@ -1199,18 +1203,19 @@ async function loadAdminRecords() {
     tbody.replaceChildren();
     if (!data.records.length) {
       const tr = document.createElement("tr");
-      const td = document.createElement("td"); td.colSpan = 6; td.textContent = "No attendance records match your filters.";
+      const td = document.createElement("td"); td.colSpan = 7; td.textContent = "No attendance records match your filters.";
       tr.append(td); tbody.append(tr);
     } else {
       data.records.forEach(r => {
         const tr = document.createElement("tr");
         const tdD = document.createElement("td"); tdD.textContent = r.date;
+        const tdT = document.createElement("td"); tdT.textContent = (r.start_time && r.end_time) ? `${r.start_time}–${r.end_time}` : "—";
         const tdS = document.createElement("td"); tdS.textContent = `${r.subject_code} — ${r.subject_name}`;
         const tdI = document.createElement("td"); tdI.textContent = `#${r.student_id}`;
         const tdN = document.createElement("td"); tdN.textContent = r.student_name;
         const tdSt = document.createElement("td"); tdSt.append(makeStatusPill(r.status, r.status === "Present" ? "present" : "absent"));
         const tdU = document.createElement("td"); tdU.textContent = (r.updated_at || r.created_at || "").slice(0, 16);
-        tr.append(tdD, tdS, tdI, tdN, tdSt, tdU);
+        tr.append(tdD, tdT, tdS, tdI, tdN, tdSt, tdU);
         tbody.append(tr);
       });
     }
@@ -1222,7 +1227,7 @@ async function loadAdminRecords() {
   } catch (err) {
     tbody.replaceChildren();
     const tr = document.createElement("tr");
-    const td = document.createElement("td"); td.colSpan = 6; td.textContent = err.message;
+    const td = document.createElement("td"); td.colSpan = 7; td.textContent = err.message;
     tr.append(td); tbody.append(tr);
   }
 }
@@ -2026,7 +2031,7 @@ async function loadStudentHistory() {
     tbody.replaceChildren();
     if (!data.attendance.length) {
       const tr = document.createElement("tr");
-      const td = document.createElement("td"); td.colSpan = 3; td.textContent = "No attendance records found.";
+      const td = document.createElement("td"); td.colSpan = 4; td.textContent = "No attendance records found.";
       tr.append(td); tbody.append(tr);
       return;
     }
@@ -2034,15 +2039,16 @@ async function loadStudentHistory() {
     data.attendance.forEach(r => {
       const tr = document.createElement("tr");
       const tdD = document.createElement("td"); tdD.textContent = r.date;
+      const tdT = document.createElement("td"); tdT.textContent = (r.start_time && r.end_time) ? `${r.start_time}–${r.end_time}` : "—";
       const tdS = document.createElement("td"); tdS.textContent = `${r.subject_code} — ${r.subject_name}`;
       const tdSt = document.createElement("td"); tdSt.append(makeStatusPill(r.status, r.status === "Present" ? "present" : "absent"));
-      tr.append(tdD, tdS, tdSt);
+      tr.append(tdD, tdT, tdS, tdSt);
       tbody.append(tr);
     });
   } catch (err) {
     tbody.replaceChildren();
     const tr = document.createElement("tr");
-    const td = document.createElement("td"); td.colSpan = 3; td.textContent = err.message;
+    const td = document.createElement("td"); td.colSpan = 4; td.textContent = err.message;
     tr.append(td); tbody.append(tr);
   }
 }

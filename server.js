@@ -173,10 +173,18 @@ if (!attendanceColumns.some(column => column.name === "created_at")) {
 if (!attendanceColumns.some(column => column.name === "updated_at")) {
     db.exec("ALTER TABLE attendance ADD COLUMN updated_at DATETIME");
 }
+if (!attendanceColumns.some(column => column.name === "start_time")) {
+    db.exec("ALTER TABLE attendance ADD COLUMN start_time TEXT DEFAULT ''");
+}
+if (!attendanceColumns.some(column => column.name === "end_time")) {
+    db.exec("ALTER TABLE attendance ADD COLUMN end_time TEXT DEFAULT ''");
+}
 db.exec(`
 UPDATE attendance
 SET created_at = COALESCE(created_at, CURRENT_TIMESTAMP),
-    updated_at = COALESCE(updated_at, CURRENT_TIMESTAMP);
+    updated_at = COALESCE(updated_at, CURRENT_TIMESTAMP),
+    start_time = COALESCE(start_time, ''),
+    end_time = COALESCE(end_time, '');
 `);
 
 // Safe notices migration
@@ -372,53 +380,53 @@ function initializeAcademicData() {
         updateStudentsTx();
     }
 
-    // One-time demo notices (clearly marked as demonstration notices)
+    // One-time academic notices seed
     if (process.env.SEED_DEMO_CONTENT !== "false" && !getMetadata("demo_notices_v1")) {
         const today = new Date().toISOString().slice(0, 10);
         const demoNotices = [
             {
-                title: "[Demo] DSA: Assignment submission and coding practice schedule",
-                content: "[Demo Notice] Submit DSA Assignment 3 (Trees & Graphs) by Friday 5:00 PM. Weekly coding lab practice runs Tuesday and Thursday.",
+                title: "DSA: Assignment submission and coding practice schedule",
+                content: "Submit DSA Assignment 3 (Trees & Graphs) by Friday 5:00 PM. Weekly coding lab practice runs Tuesday and Thursday.",
                 category: "DSA",
                 priority: "normal",
                 audience_type: "subjects",
                 subjectCodes: ["DSA"]
             },
             {
-                title: "[Demo] DBMS: SQL practical examination announcement",
-                content: "[Demo Notice] DBMS SQL practical examination covering joins, subqueries, and transactions will be held in Database Lab 2.",
+                title: "DBMS: SQL practical examination announcement",
+                content: "DBMS SQL practical examination covering joins, subqueries, and transactions will be held in Database Lab 2.",
                 category: "DBMS",
                 priority: "important",
                 audience_type: "subjects",
                 subjectCodes: ["DBMS"]
             },
             {
-                title: "[Demo] OS: Operating Systems laboratory assessment",
-                content: "[Demo Notice] OS Lab evaluation on CPU scheduling algorithms and synchronization primitives is scheduled next week.",
+                title: "OS: Operating Systems laboratory assessment",
+                content: "OS Lab evaluation on CPU scheduling algorithms and synchronization primitives is scheduled next week.",
                 category: "OS",
                 priority: "normal",
                 audience_type: "subjects",
                 subjectCodes: ["OS"]
             },
             {
-                title: "[Demo] CN: Computer Networks internal assessment schedule",
-                content: "[Demo Notice] Internal quiz on TCP/IP, subnetting, and routing protocols will take place during the Monday lecture slot.",
+                title: "CN: Computer Networks internal assessment schedule",
+                content: "Internal quiz on TCP/IP, subnetting, and routing protocols will take place during the Monday lecture slot.",
                 category: "CN",
                 priority: "important",
                 audience_type: "subjects",
                 subjectCodes: ["CN"]
             },
             {
-                title: "[Demo] SE: Software Engineering project review announcement",
-                content: "[Demo Notice] Phase-2 architecture and UML walkthrough reviews for Software Engineering teams begin next Wednesday.",
+                title: "SE: Software Engineering project review announcement",
+                content: "Phase-2 architecture and UML walkthrough reviews for Software Engineering teams begin next Wednesday.",
                 category: "SE",
                 priority: "normal",
                 audience_type: "subjects",
                 subjectCodes: ["SE"]
             },
             {
-                title: "[Demo] General: Important academic attendance reminder",
-                content: "[Demo Notice] Students must maintain at least 75% attendance across all enrolled subjects to remain eligible for semester examinations.",
+                title: "General: Important academic attendance reminder",
+                content: "Students must maintain at least 75% attendance across all enrolled subjects to remain eligible for semester examinations.",
                 category: "General",
                 priority: "urgent",
                 audience_type: "all",
@@ -445,14 +453,14 @@ function initializeAcademicData() {
         noticeSeedTx();
     }
 
-    // One-time demo events (clearly marked as demo data)
+    // One-time campus events seed
     if (process.env.SEED_DEMO_CONTENT !== "false" && !getMetadata("demo_events_v1")) {
         const now = Date.now();
         const fmt = days => new Date(now + days * 86400000).toISOString().slice(0, 10);
         const demoEvents = [
             {
-                title: "[Demo] DSA Algorithmic Coding Sprint",
-                description: "[Demo Event] Competitive programming practice session covering dynamic programming and graph traversal.",
+                title: "DSA Algorithmic Coding Sprint",
+                description: "Competitive programming practice session covering dynamic programming and graph traversal.",
                 event_date: fmt(5),
                 start_time: "10:00",
                 end_time: "13:00",
@@ -462,8 +470,8 @@ function initializeAcademicData() {
                 subjectCodes: ["DSA"]
             },
             {
-                title: "[Demo] DBMS Indexing & SQL Tuning Workshop",
-                description: "[Demo Event] Hands-on query optimization workshop with B-trees and SQLite/PostgreSQL execution plans.",
+                title: "DBMS Indexing & SQL Tuning Workshop",
+                description: "Hands-on query optimization workshop with B-trees and SQLite/PostgreSQL execution plans.",
                 event_date: fmt(9),
                 start_time: "14:00",
                 end_time: "16:30",
@@ -473,8 +481,8 @@ function initializeAcademicData() {
                 subjectCodes: ["DBMS"]
             },
             {
-                title: "[Demo] OS & Systems Engineering Seminar",
-                description: "[Demo Event] Industry guest seminar on Linux process scheduling, containers, and memory isolation.",
+                title: "OS & Systems Engineering Seminar",
+                description: "Industry guest seminar on Linux process scheduling, containers, and memory isolation.",
                 event_date: fmt(14),
                 start_time: "11:00",
                 end_time: "12:30",
@@ -484,8 +492,8 @@ function initializeAcademicData() {
                 subjectCodes: ["OS", "CN"]
             },
             {
-                title: "[Demo] Campus Annual Project Expo",
-                description: "[Demo Event] Open demonstration of student software engineering and cloud DevOps capstone projects.",
+                title: "Campus Annual Project Expo",
+                description: "Open demonstration of student software engineering and cloud DevOps capstone projects.",
                 event_date: fmt(20),
                 start_time: "09:30",
                 end_time: "17:00",
@@ -495,8 +503,8 @@ function initializeAcademicData() {
                 subjectCodes: []
             },
             {
-                title: "[Demo] Semester Kickoff Orientation (Completed)",
-                description: "[Demo Event] Introductory campus orientation and academic calendar briefing.",
+                title: "Semester Kickoff Orientation (Completed)",
+                description: "Introductory campus orientation and academic calendar briefing.",
                 event_date: fmt(-10),
                 start_time: "09:00",
                 end_time: "11:00",
@@ -524,6 +532,34 @@ function initializeAcademicData() {
             setMetadata("demo_events_v1", String(demoEvents.length));
         });
         eventSeedTx();
+    }
+
+    // One-time cleanup of legacy "Demo" labels from existing notices and events without deleting rows
+    if (!getMetadata("clean_demo_labels_v1")) {
+        const cleanText = str => String(str || "")
+            .replace(/^\[?Demo Notice\]?\s*:?\s*/i, "")
+            .replace(/^\[?Demo Event\]?\s*:?\s*/i, "")
+            .replace(/^\[?Demo\]?\s*:?\s*/i, "")
+            .replace(/\bDemo\b/gi, "")
+            .replace(/\s{2,}/g, " ")
+            .trim();
+
+        const cleanTx = db.transaction(() => {
+            const updN = db.prepare("UPDATE notices SET title=?, content=?, updated_at=CURRENT_TIMESTAMP WHERE id=?");
+            for (const n of db.prepare("SELECT id, title, content FROM notices").all()) {
+                const nt = cleanText(n.title);
+                const nc = cleanText(n.content);
+                if (nt !== n.title || nc !== n.content) updN.run(nt, nc, n.id);
+            }
+            const updE = db.prepare("UPDATE events SET title=?, description=?, updated_at=CURRENT_TIMESTAMP WHERE id=?");
+            for (const ev of db.prepare("SELECT id, title, description FROM events").all()) {
+                const et = cleanText(ev.title);
+                const ed = cleanText(ev.description);
+                if (et !== ev.title || ed !== ev.description) updE.run(et, ed, ev.id);
+            }
+            setMetadata("clean_demo_labels_v1", "done");
+        });
+        cleanTx();
     }
 }
 
@@ -1366,6 +1402,8 @@ app.get("/api/admin/attendance", authenticate, adminOnly, (req, res) => {
             COALESCE(s.code, UPPER(a.subject)) AS subject_code,
             COALESCE(s.name, a.subject) AS subject_name,
             a.date,
+            COALESCE(a.start_time, '') AS start_time,
+            COALESCE(a.end_time, '') AS end_time,
             a.status,
             a.created_at,
             a.updated_at
@@ -1373,7 +1411,7 @@ app.get("/api/admin/attendance", authenticate, adminOnly, (req, res) => {
         JOIN users u ON u.id = a.student_id
         LEFT JOIN subjects s ON s.id = a.subject_id
         WHERE ${conditions.join(" AND ")}
-        ORDER BY a.date DESC, a.id DESC
+        ORDER BY a.date DESC, COALESCE(a.start_time, '') ASC, a.id DESC
     `).all(...params);
 
     if (search) {
@@ -1407,6 +1445,8 @@ app.get("/api/admin/attendance", authenticate, adminOnly, (req, res) => {
 app.post("/api/admin/attendance/bulk", authenticate, adminOnly, (req, res) => {
     const subjectId = Number(req.body.subject_id);
     const date = String(req.body.date || "").trim();
+    const startTime = String(req.body.start_time || "").trim().slice(0, 10);
+    const endTime = String(req.body.end_time || "").trim().slice(0, 10);
     const records = req.body.records;
     const confirmUpdate = req.body.confirm_update === true;
 
@@ -1466,13 +1506,16 @@ app.post("/api/admin/attendance/bulk", authenticate, adminOnly, (req, res) => {
 
     const saveBulkTx = db.transaction(() => {
         const upsertStmt = db.prepare(`
-            INSERT INTO attendance(student_id, subject_id, subject, date, status, created_at, updated_at)
-            VALUES(?, ?, ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            INSERT INTO attendance(student_id, subject_id, subject, date, start_time, end_time, status, created_at, updated_at)
+            VALUES(?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
             ON CONFLICT(student_id, subject_id, date) WHERE subject_id IS NOT NULL
-            DO UPDATE SET status = excluded.status, subject = excluded.subject, updated_at = CURRENT_TIMESTAMP
+            DO UPDATE SET status = excluded.status, subject = excluded.subject,
+                start_time = CASE WHEN excluded.start_time != '' THEN excluded.start_time ELSE attendance.start_time END,
+                end_time = CASE WHEN excluded.end_time != '' THEN excluded.end_time ELSE attendance.end_time END,
+                updated_at = CURRENT_TIMESTAMP
         `);
         for (const item of normalized) {
-            upsertStmt.run(item.student_id, subjectId, subject.name, date, item.status);
+            upsertStmt.run(item.student_id, subjectId, subject.name, date, startTime, endTime, item.status);
         }
         logAdminAction(
             req,
@@ -1782,6 +1825,8 @@ app.get("/api/admin/attendance/export", authenticate, adminOnly, (req, res) => {
     const rows = db.prepare(`
         SELECT
             a.date,
+            COALESCE(a.start_time, '') AS start_time,
+            COALESCE(a.end_time, '') AS end_time,
             COALESCE(s.code, UPPER(a.subject)) AS subject_code,
             COALESCE(s.name, a.subject) AS subject_name,
             u.id AS student_id,
@@ -1793,14 +1838,14 @@ app.get("/api/admin/attendance/export", authenticate, adminOnly, (req, res) => {
         JOIN users u ON u.id = a.student_id
         LEFT JOIN subjects s ON s.id = a.subject_id
         WHERE ${conditions.join(" AND ")}
-        ORDER BY a.date DESC, subject_code ASC, u.id ASC
+        ORDER BY a.date DESC, COALESCE(a.start_time, '') ASC, subject_code ASC, u.id ASC
     `).all(...params);
 
-    const header = ["Date", "Subject Code", "Subject Name", "Student ID", "Student Name", "Student Email", "Status", "Updated At"];
+    const header = ["Date", "Start Time", "End Time", "Subject Code", "Subject Name", "Student ID", "Student Name", "Student Email", "Status", "Updated At"];
     const lines = [header.map(escapeCsvCell).join(",")];
     for (const r of rows) {
         lines.push([
-            r.date, r.subject_code, r.subject_name, r.student_id, r.student_name, r.student_email, r.status, r.updated_at || ""
+            r.date, r.start_time, r.end_time, r.subject_code, r.subject_name, r.student_id, r.student_name, r.student_email, r.status, r.updated_at || ""
         ].map(escapeCsvCell).join(","));
     }
 
@@ -1869,13 +1914,15 @@ app.get("/api/student/attendance", authenticate, (req, res) => {
             COALESCE(s.name, a.subject) AS subject_name,
             a.subject AS legacy_subject,
             a.date,
+            COALESCE(a.start_time, '') AS start_time,
+            COALESCE(a.end_time, '') AS end_time,
             a.status,
             a.created_at,
             a.updated_at
         FROM attendance a
         LEFT JOIN subjects s ON s.id = a.subject_id
         WHERE ${conditions.join(" AND ")}
-        ORDER BY a.date DESC, a.id DESC
+        ORDER BY a.date DESC, COALESCE(a.start_time, '') ASC, a.id DESC
     `).all(...params);
 
     res.json({ success: true, attendance });
