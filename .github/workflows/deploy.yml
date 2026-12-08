@@ -44,7 +44,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          EC2_HOST="${EC2_HOST_SECRET:-$EC2_HOST_VAR}"
+          EC2_HOST="${EC2_HOST_VAR:-$EC2_HOST_SECRET}"
           EC2_USER="${EC2_USER_VAR:-ubuntu}"
 
           if [ -z "$EC2_HOST" ]; then
