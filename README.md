@@ -76,7 +76,7 @@ CampusConnect/
 │   ├── script.js                          # Frontend API integration & RBAC UI logic
 │   └── style.css                          # Responsive portal styling
 ├── database/                              # Local SQLite database directory
-├── CampusConnect_Final_Presentation.pptx  # Editable 14-slide project & viva deck
+├── CampusConnect_Final_Presentation.pptx  # Editable 9-slide DevOps & viva presentation
 ├── CAMPUSCONNECT_FINAL_REPORT.md          # Complete technical & DevOps report
 ├── CAMPUSCONNECT_DEMO_GUIDE.md            # Live demonstration walkthrough & commands
 ├── CAMPUSCONNECT_VIVA_QUESTIONS.md        # Viva Q&A covering stack & DevOps tools
