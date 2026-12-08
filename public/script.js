@@ -24,14 +24,6 @@ let rectifyRosterState = [];
 let rectifySessionExists = false;
 let resetPreviewValid = false;
 
-const SUBJECT_ICONS = {
-  DSA: "⑂",
-  DBMS: "⛁",
-  OS: "⚙",
-  CN: "⇄",
-  SE: "✎"
-};
-
 const $ = id => document.getElementById(id);
 
 function todayIsoDate() {
@@ -328,7 +320,7 @@ function showDashboard(shouldScroll = true) {
   $("login").classList.add("hidden");
   $("dashboard").classList.remove("hidden");
   $("welcomeText").textContent = "Welcome, " + currentUser.name;
-  $("profileSubtitle").textContent = `Signed in as ${currentUser.email} · Role: ${currentUser.role} · ID: #${currentUser.id}`;
+  $("profileSubtitle").textContent = `Signed in as ${currentUser.email} · Role: ${currentUser.role} · ID: ${currentUser.id}`;
   $("sidebarRoleBadge").textContent = isAdmin ? "Administrator" : "Student Portal";
 
   $("adminNav").classList.toggle("hidden", !isAdmin);
@@ -443,7 +435,7 @@ async function loadAdminOverview() {
         const top = document.createElement("div");
         top.className = "progress-item-top";
         const left = document.createElement("span");
-        left.textContent = `${SUBJECT_ICONS[s.code] || "◫"} ${s.code} — ${s.name} (${s.enrolled_students} students)`;
+        left.textContent = `${s.code} — ${s.name} (${s.enrolled_students} students)`;
         const right = document.createElement("span");
         right.textContent = s.total_records ? `${s.attendance_percentage}% (${s.sessions_count} sessions)` : "No sessions yet";
         top.append(left, right);
@@ -466,11 +458,11 @@ async function loadAdminOverview() {
         const row = document.createElement("div");
         row.className = "record";
         const strong = document.createElement("strong");
-        strong.textContent = `${a.action} · ${a.entity_type} #${a.entity_id || "-"}`;
+        strong.textContent = `${a.action} · ${a.target_type || a.entity_type || "system"}`;
         const p = document.createElement("p");
         p.textContent = a.details || "";
         const sm = document.createElement("small");
-        sm.textContent = `${a.actor_name || "Admin"} · ${a.created_at}`;
+        sm.textContent = `${a.admin_email || a.actor_name || "Admin"} · ${a.created_at}`;
         row.append(strong, p, sm);
         auditBox.append(row);
       });
@@ -576,11 +568,12 @@ async function loadAdminStudents() {
       tr.append(td);
       tbody.append(tr);
     } else {
-      data.students.forEach(s => {
+      const startNum = ((data.pagination?.page || 1) - 1) * (data.pagination?.limit || 10);
+      data.students.forEach((s, idx) => {
         const tr = document.createElement("tr");
 
         const tdId = document.createElement("td");
-        tdId.textContent = `#${s.id}`;
+        tdId.textContent = String(startNum + idx + 1);
         const tdName = document.createElement("td");
         tdName.textContent = s.name;
         const tdEmail = document.createElement("td");
@@ -712,7 +705,7 @@ $("createStudentForm").addEventListener("submit", async event => {
 });
 
 async function deleteStudent(id, name) {
-  if (!confirm(`Delete student ${name} (#${id}) and all of their attendance records?`)) return;
+  if (!confirm(`Delete student ${name} and all of their attendance records?`)) return;
   try {
     await request(`/admin/students/${id}`, { method: "DELETE" });
     await populateSubjectDropdowns();
@@ -795,13 +788,13 @@ function openEditStudentModal(student) {
       saveBtn.textContent = "Save Changes →";
     }
   });
-  openModal(`Edit Student #${student.id}`, form);
+  openModal(`Edit Student — ${student.name}`, form);
 }
 
 async function openStudentAttendanceModal(student) {
   const wrap = document.createElement("div");
   wrap.textContent = "Loading attendance records...";
-  openModal(`Attendance — ${student.name} (#${student.id})`, wrap);
+  openModal(`Attendance — ${student.name}`, wrap);
   try {
     const data = await request(`/admin/attendance?student_id=${student.id}&limit=100`);
     wrap.replaceChildren();
@@ -852,7 +845,7 @@ async function loadAdminSubjects() {
       const head = document.createElement("div");
       head.className = "subject-card-head";
       const code = document.createElement("span"); code.className = "subject-code";
-      code.textContent = `${SUBJECT_ICONS[s.code] || "◫"} ${s.code}`;
+      code.textContent = s.code;
       const pct = document.createElement("strong");
       pct.textContent = s.total_records ? `${s.attendance_percentage}%` : "—";
       head.append(code, pct);
@@ -933,10 +926,10 @@ async function loadAdminEnrollments() {
     if (!data.enrolled.length) {
       enrolledBox.textContent = "No enrolled students match this filter.";
     } else {
-      data.enrolled.forEach(st => {
+      data.enrolled.forEach((st, idx) => {
         const row = document.createElement("div"); row.className = "roster-student-row";
         const info = document.createElement("div");
-        const strong = document.createElement("strong"); strong.textContent = `#${st.id} ${st.name}`;
+        const strong = document.createElement("strong"); strong.textContent = `${idx + 1}. ${st.name}`;
         const small = document.createElement("small"); small.textContent = st.email;
         info.append(strong, small);
 
@@ -965,10 +958,10 @@ async function loadAdminEnrollments() {
     if (!data.available.length) {
       availBox.textContent = "All matching students are already enrolled in this subject.";
     } else {
-      data.available.forEach(st => {
+      data.available.forEach((st, idx) => {
         const row = document.createElement("div"); row.className = "roster-student-row";
         const info = document.createElement("div");
-        const strong = document.createElement("strong"); strong.textContent = `#${st.id} ${st.name}`;
+        const strong = document.createElement("strong"); strong.textContent = `${idx + 1}. ${st.name}`;
         const small = document.createElement("small"); small.textContent = st.email;
         info.append(strong, small);
 
@@ -1049,7 +1042,7 @@ function renderMarkRosterTable() {
 
   markRosterState.forEach((student, idx) => {
     const tr = document.createElement("tr");
-    const tdId = document.createElement("td"); tdId.textContent = `#${student.student_id}`;
+    const tdId = document.createElement("td"); tdId.textContent = String(idx + 1);
     const tdName = document.createElement("td"); tdName.textContent = student.student_name;
     const tdEmail = document.createElement("td"); tdEmail.textContent = student.student_email;
 
@@ -1206,12 +1199,13 @@ async function loadAdminRecords() {
       const td = document.createElement("td"); td.colSpan = 7; td.textContent = "No attendance records match your filters.";
       tr.append(td); tbody.append(tr);
     } else {
-      data.records.forEach(r => {
+      const startRec = ((data.pagination?.page || 1) - 1) * (data.pagination?.limit || 25);
+      data.records.forEach((r, idx) => {
         const tr = document.createElement("tr");
         const tdD = document.createElement("td"); tdD.textContent = r.date;
         const tdT = document.createElement("td"); tdT.textContent = (r.start_time && r.end_time) ? `${r.start_time}–${r.end_time}` : "—";
         const tdS = document.createElement("td"); tdS.textContent = `${r.subject_code} — ${r.subject_name}`;
-        const tdI = document.createElement("td"); tdI.textContent = `#${r.student_id}`;
+        const tdI = document.createElement("td"); tdI.textContent = String(startRec + idx + 1);
         const tdN = document.createElement("td"); tdN.textContent = r.student_name;
         const tdSt = document.createElement("td"); tdSt.append(makeStatusPill(r.status, r.status === "Present" ? "present" : "absent"));
         const tdU = document.createElement("td"); tdU.textContent = (r.updated_at || r.created_at || "").slice(0, 16);
@@ -1282,7 +1276,7 @@ function renderRectifyTable() {
     const status = r.status === "Absent" ? "Absent" : "Present";
     rectifyRosterState[idx].status = status;
     const tr = document.createElement("tr");
-    const c1 = document.createElement("td"); c1.textContent = `#${r.student_id}`;
+    const c1 = document.createElement("td"); c1.textContent = String(idx + 1);
     const c2 = document.createElement("td"); c2.textContent = r.student_name;
     const c3 = document.createElement("td"); c3.append(makeStatusPill(status, status === "Present" ? "present" : "absent"));
     const c4 = document.createElement("td");
@@ -1304,7 +1298,7 @@ $("saveRectifyBtn")?.addEventListener("click", async () => {
   const subjectId = Number($("rectifySubjectSelect")?.value);
   const date = $("rectifyDateInput")?.value;
   if (!subjectId || !date || !rectifyRosterState.length) return;
-  if (!confirm(`Confirm rectification of attendance for subject #${subjectId} on ${date}? This will be recorded in Audit Logs.`)) return;
+  if (!confirm(`Confirm rectification of attendance on ${date}? This will be recorded in Audit Logs.`)) return;
 
   try {
     const res = await request("/admin/attendance/bulk", {
@@ -1463,9 +1457,9 @@ async function loadAdminReports() {
       const td = document.createElement("td"); td.colSpan = 5; td.textContent = "No students below 75% in this filter range.";
       tr.append(td); lowBody.append(tr);
     } else {
-      data.low_attendance_students.forEach(st => {
+      data.low_attendance_students.forEach((st, idx) => {
         const tr = document.createElement("tr");
-        const c1 = document.createElement("td"); c1.textContent = `#${st.id}`;
+        const c1 = document.createElement("td"); c1.textContent = String(idx + 1);
         const c2 = document.createElement("td"); c2.textContent = st.name;
         const c3 = document.createElement("td"); c3.textContent = String(st.total_classes);
         const c4 = document.createElement("td"); c4.textContent = String(st.present_count);
@@ -1477,9 +1471,9 @@ async function loadAdminReports() {
 
     const stuBody = $("reportsStudentBody");
     stuBody.replaceChildren();
-    data.students.forEach(st => {
+    data.students.forEach((st, idx) => {
       const tr = document.createElement("tr");
-      const c1 = document.createElement("td"); c1.textContent = `#${st.id}`;
+      const c1 = document.createElement("td"); c1.textContent = String(idx + 1);
       const c2 = document.createElement("td"); c2.textContent = st.name;
       const c3 = document.createElement("td"); c3.textContent = st.email;
       const c4 = document.createElement("td"); c4.textContent = String(st.total_classes);
@@ -1653,7 +1647,7 @@ $("eventForm")?.addEventListener("submit", async event => {
 
 function populateNoticeFormForEdit(notice) {
   $("editNoticeId").value = String(notice.id);
-  $("noticeFormHeading").textContent = `Edit Notice #${notice.id}`;
+  $("noticeFormHeading").textContent = "Edit Notice";
   $("noticeSubmitBtn").textContent = "Update Notice →";
   $("noticeTitle").value = notice.title;
   $("noticeContent").value = notice.content;
@@ -1671,7 +1665,7 @@ function populateNoticeFormForEdit(notice) {
 
 function populateEventFormForEdit(ev) {
   $("editEventId").value = String(ev.id);
-  $("eventFormHeading").textContent = `Edit Event #${ev.id}`;
+  $("eventFormHeading").textContent = "Edit Event";
   $("eventSubmitBtn").textContent = "Update Event →";
   $("eventTitle").value = ev.title;
   $("eventDescription").value = ev.description;
@@ -1877,9 +1871,9 @@ async function loadAdminAuditLogs() {
       data.logs.forEach(log => {
         const tr = document.createElement("tr");
         const c1 = document.createElement("td"); c1.textContent = (log.created_at || "").slice(0, 19);
-        const c2 = document.createElement("td"); c2.textContent = log.actor_name || `#${log.actor_id}`;
+        const c2 = document.createElement("td"); c2.textContent = log.admin_email || log.actor_name || "Admin";
         const c3 = document.createElement("td"); c3.append(makeTagChip(log.action));
-        const c4 = document.createElement("td"); c4.textContent = `${log.entity_type} ${log.entity_id || ""}`;
+        const c4 = document.createElement("td"); c4.textContent = log.target_type || log.entity_type || "system";
         const c5 = document.createElement("td"); c5.textContent = log.details || "";
         tr.append(c1, c2, c3, c4, c5);
         tbody.append(tr);
@@ -1904,7 +1898,7 @@ function loadAdminProfile() {
     ["Administrator Name", currentUser.name],
     ["Email Address", currentUser.email],
     ["Role", "Administrator"],
-    ["Account ID", `#${currentUser.id}`]
+    ["Account ID", String(currentUser.id)]
   ];
   fields.forEach(([label, value]) => {
     const card = document.createElement("div"); card.className = "profile-field";
@@ -1967,7 +1961,7 @@ async function loadStudentOverview() {
       sumData.subjects.forEach(s => {
         const item = document.createElement("div"); item.className = "progress-item";
         const top = document.createElement("div"); top.className = "progress-item-top";
-        const left = document.createElement("span"); left.textContent = `${SUBJECT_ICONS[s.code] || "◫"} ${s.code} — ${s.name}`;
+        const left = document.createElement("span"); left.textContent = `${s.code} — ${s.name}`;
         const right = document.createElement("span");
         right.textContent = s.total_classes ? `${s.attendance_percentage}% (${s.present_count}/${s.total_classes})` : "No classes yet";
         top.append(left, right);
@@ -1996,7 +1990,7 @@ async function loadStudentSubjects() {
       const card = document.createElement("article"); card.className = "subject-card";
       const head = document.createElement("div"); head.className = "subject-card-head";
       const code = document.createElement("span"); code.className = "subject-code";
-      code.textContent = `${SUBJECT_ICONS[s.code] || "◫"} ${s.code}`;
+      code.textContent = s.code;
       const badge = s.total_classes === 0
         ? makeStatusPill("No classes", "neutral")
         : makeStatusPill(`${s.attendance_percentage}%`, s.below_75 ? "absent" : "present");
@@ -2092,7 +2086,7 @@ async function loadStudentProfile() {
   grid.replaceChildren();
   const fields = [
     ["Student Name", currentUser.name],
-    ["Student ID", `#${currentUser.id}`],
+    ["Student ID", String(currentUser.id)],
     ["Email Address", currentUser.email],
     ["Account Status", currentUser.email_verified ? "Verified (Active)" : "Pending Verification"]
   ];

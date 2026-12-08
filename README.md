@@ -131,6 +131,26 @@ CampusConnect/
 
 ---
 
+## 5A. Database Storage & Local Development Accounts
+
+- **Storage Engine & Path:** CampusConnect uses SQLite only via `better-sqlite3` (no external DB server). In [server.js](server.js), `dbPath` resolves to `process.env.DB_PATH || path.join(__dirname, "database", "campusconnect.db")`, with `journal_mode = WAL` and `foreign_keys = ON`.
+- **Database Schema (`database/campusconnect.db`):**
+  - `users` (`id`, `name`, `email`, `password`, `role`, `email_verified`) — stores student and administrator names (`name`), lowercase unique emails (`email`), and `bcrypt` password hashes (`password`).
+  - `subjects` (`id`, `code`, `name`, `description`, `created_at`) — stores the five core subjects (`DSA`, `DBMS`, `OS`, `CN`, `SE`).
+  - `enrollments` (`id`, `student_id`, `subject_id`, `enrolled_at`) — maps students to subjects.
+  - `attendance` (`id`, `student_id`, `subject`, `date`, `status`, `subject_id`, `created_at`, `updated_at`, `start_time`, `end_time`) — stores attendance records and class slot timings.
+  - `notices` (`id`, `title`, `content`, `created_at`, `publication_date`, `expiry_date`, `audience_type`, `category`, `priority`, `is_published`, `updated_at`) & `notice_subjects` (`notice_id`, `subject_id`).
+  - `events` (`id`, `title`, `description`, `event_date`, `created_at`, `start_time`, `end_time`, `venue`, `category`, `audience_type`, `is_published`, `updated_at`) & `event_subjects` (`event_id`, `subject_id`).
+  - Supporting tables: `email_verification_tokens`, `audit_logs`, `app_metadata`.
+- **Persistence & Git Exclusion:** Local development data lives in `database/campusconnect.db` on disk and survives application restarts. On AWS EC2 production, data lives separately in `/opt/campusconnect-data/campusconnect.db`. Database files (`database/*.db`, `*.db-shm`, `*.db-wal`) and `.env` are excluded from Git by `.gitignore` and are never pushed to GitHub.
+- **Local Development Accounts:** Contains 1 administrator (`admin@campusconnect.com`) and 30 seeded student accounts (`aarav.sharma01@gmail.com` through `vivek.thakur30@gmail.com` with development password `123456789` hashed via `bcrypt`; do not assume external Gmail inboxes are verified).
+- **Safe Read-Only Inspection (without reading hashes or tokens):**
+  ```bash
+  sqlite3 database/campusconnect.db "SELECT id, name, email, role FROM users ORDER BY id;"
+  ```
+
+---
+
 ## 6. EC2 Deployment Instructions
 
 Prerequisites on EC2 (`ubuntu@13.206.209.223`, `/opt/campusconnect`):

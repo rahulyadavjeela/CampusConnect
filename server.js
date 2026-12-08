@@ -303,13 +303,37 @@ function enrollStudentInSubjects(studentId, subjectIds = null) {
     }
 }
 
-const DEMO_STUDENT_PROFILES = [
-    "Aarav Sharma", "Diya Patel", "Vivaan Nair", "Ananya Reddy", "Aditya Verma",
-    "Ishita Kulkarni", "Rohan Deshmukh", "Sneha Iyer", "Kabir Malhotra", "Meera Joshi",
-    "Arjun Choudhary", "Kavya Menon", "Siddharth Gupta", "Pooja Singh", "Karthik Rao",
-    "Neha Bansal", "Pranav Kulkarni", "Riya Kapoor", "Varun Mishra", "Tanvi Agarwal",
-    "Nikhil Tiwari", "Shreya Saxena", "Harsh Vardhan", "Aishwarya Pillai", "Devansh Jain",
-    "Aditi Kulkarni", "Manish Yadav", "Nandini Bose", "Yashwant Kumar", "Sakshi Chauhan"
+const DEFAULT_STUDENT_PROFILES = [
+    ["Aarav Sharma", "aarav.sharma01@gmail.com"],
+    ["Rahul Verma", "rahul.verma02@gmail.com"],
+    ["Priya Singh", "priya.singh03@gmail.com"],
+    ["Arjun Kumar", "arjun.kumar04@gmail.com"],
+    ["Sneha Reddy", "sneha.reddy05@gmail.com"],
+    ["Karan Mehta", "karan.mehta06@gmail.com"],
+    ["Ananya Patel", "ananya.patel07@gmail.com"],
+    ["Rohit Yadav", "rohit.yadav08@gmail.com"],
+    ["Neha Gupta", "neha.gupta09@gmail.com"],
+    ["Aditya Mishra", "aditya.mishra10@gmail.com"],
+    ["Ishita Nair", "ishita.nair11@gmail.com"],
+    ["Rohan Deshmukh", "rohan.deshmukh12@gmail.com"],
+    ["Kavya Iyer", "kavya.iyer13@gmail.com"],
+    ["Kabir Malhotra", "kabir.malhotra14@gmail.com"],
+    ["Meera Joshi", "meera.joshi15@gmail.com"],
+    ["Siddharth Rao", "siddharth.rao16@gmail.com"],
+    ["Pooja Chauhan", "pooja.chauhan17@gmail.com"],
+    ["Karthik Menon", "karthik.menon18@gmail.com"],
+    ["Tanvi Bansal", "tanvi.bansal19@gmail.com"],
+    ["Pranav Kulkarni", "pranav.kulkarni20@gmail.com"],
+    ["Riya Kapoor", "riya.kapoor21@gmail.com"],
+    ["Varun Tiwari", "varun.tiwari22@gmail.com"],
+    ["Shreya Agarwal", "shreya.agarwal23@gmail.com"],
+    ["Nikhil Saxena", "nikhil.saxena24@gmail.com"],
+    ["Divya Pillai", "divya.pillai25@gmail.com"],
+    ["Harsh Vardhan", "harsh.vardhan26@gmail.com"],
+    ["Aditi Chatterjee", "aditi.chatterjee27@gmail.com"],
+    ["Devansh Jain", "devansh.jain28@gmail.com"],
+    ["Nandini Bose", "nandini.bose29@gmail.com"],
+    ["Vivek Thakur", "vivek.thakur30@gmail.com"]
 ];
 
 function getMetadata(key) {
@@ -344,19 +368,17 @@ function initializeAcademicData() {
         if (currentStudentCount < 30) {
             const defaultHash = bcrypt.hashSync(DEFAULT_STUDENT_PASSWORD, 10);
             const checkEmailStmt = db.prepare("SELECT id FROM users WHERE email=?");
-            const insertDemoStmt = db.prepare(`
+            const insertStudentStmt = db.prepare(`
                 INSERT INTO users(name, email, password, role, email_verified)
                 VALUES(?, ?, ?, 'student', 1)
             `);
 
             const seedTx = db.transaction(() => {
                 let count = db.prepare("SELECT COUNT(*) AS count FROM users WHERE role='student'").get().count;
-                for (let i = 1; i <= DEMO_STUDENT_PROFILES.length && count < 30; i++) {
-                    const num = String(i).padStart(2, "0");
-                    const email = `student${num}@demo.campusconnect.local`;
+                for (let i = 0; i < DEFAULT_STUDENT_PROFILES.length && count < 30; i++) {
+                    const [name, email] = DEFAULT_STUDENT_PROFILES[i];
                     if (checkEmailStmt.get(email)) continue;
-                    const name = DEMO_STUDENT_PROFILES[i - 1];
-                    const res = insertDemoStmt.run(name, email, defaultHash);
+                    const res = insertStudentStmt.run(name, email, defaultHash);
                     enrollStudentInSubjects(Number(res.lastInsertRowid), initialIds);
                     count++;
                 }
@@ -1025,7 +1047,7 @@ app.post("/api/admin/subjects/:id/enroll", authenticate, adminOnly, (req, res) =
     for (const sid of studentIds) {
         const student = db.prepare("SELECT id FROM users WHERE id=? AND role='student'").get(sid);
         if (!student) {
-            return res.status(404).json({ success: false, message: `Student #${sid} not found` });
+            return res.status(404).json({ success: false, message: `Student ${sid} not found` });
         }
     }
 
@@ -1064,7 +1086,7 @@ app.delete("/api/admin/subjects/:id/enrollments/:studentId", authenticate, admin
     const removeTx = db.transaction(() => {
         const resDel = db.prepare("DELETE FROM enrollments WHERE subject_id=? AND student_id=?").run(subjectId, studentId);
         if (resDel.changes > 0) {
-            logAdminAction(req, "ENROLLMENT_REMOVE", "enrollment", `Removed student #${studentId} from ${subject.code} (historical attendance preserved)`, 1);
+            logAdminAction(req, "ENROLLMENT_REMOVE", "enrollment", `Removed student ${studentId} from ${subject.code} (historical attendance preserved)`, 1);
         }
         return resDel;
     });
@@ -1073,7 +1095,7 @@ app.delete("/api/admin/subjects/:id/enrollments/:studentId", authenticate, admin
     if (!result.changes) {
         return res.status(404).json({ success: false, message: "Enrollment record not found" });
     }
-    res.json({ success: true, message: `Removed student #${studentId} from ${subject.code}` });
+    res.json({ success: true, message: `Removed student ${studentId} from ${subject.code}` });
 });
 
 // ==================================================
@@ -1192,7 +1214,7 @@ async function handleAdminCreateStudent(req, res) {
             `).run(name,email,bcrypt.hashSync(passwordToUse,12),initialVerified);
             id = Number(result.lastInsertRowid);
             enrollStudentInSubjects(id, subjectIds);
-            logAdminAction(req, "STUDENT_CREATE", "student", `Created student #${id} (${email})`, 1);
+            logAdminAction(req, "STUDENT_CREATE", "student", `Created student ${id} (${email})`, 1);
         });
         createTx();
 
@@ -1263,7 +1285,7 @@ app.put("/api/admin/students/:id", authenticate, adminOnly, (req, res) => {
                     for (const sid of validIds) stmt.run(id, sid);
                 }
             }
-            logAdminAction(req, "STUDENT_UPDATE", "student", `Updated student #${id} (${email})`, 1);
+            logAdminAction(req, "STUDENT_UPDATE", "student", `Updated student ${id} (${email})`, 1);
         });
 
         updateTx();
@@ -1292,7 +1314,7 @@ function handleDeleteStudent(req, res) {
             "DELETE FROM users WHERE id=? AND role='student'"
         ).run(id);
         if (delRes.changes > 0) {
-            logAdminAction(req, "STUDENT_DELETE", "student", `Deleted student #${id}`, 1);
+            logAdminAction(req, "STUDENT_DELETE", "student", `Deleted student ${id}`, 1);
         }
         return delRes;
     });
@@ -2166,7 +2188,7 @@ app.post("/api/notices", authenticate, adminOnly, (req, res) => {
             const ins = db.prepare("INSERT OR IGNORE INTO notice_subjects(notice_id, subject_id) VALUES(?, ?)");
             for (const sid of subjectIds) ins.run(nid, sid);
         }
-        logAdminAction(req, "NOTICE_CREATE", "notice", `Created notice #${nid}: ${cleanTitle}`, 1);
+        logAdminAction(req, "NOTICE_CREATE", "notice", `Created notice ${nid}: ${cleanTitle}`, 1);
         return nid;
     });
 
@@ -2219,7 +2241,7 @@ app.put("/api/notices/:id", authenticate, adminOnly, (req, res) => {
             const ins = db.prepare("INSERT OR IGNORE INTO notice_subjects(notice_id, subject_id) VALUES(?, ?)");
             for (const sid of subjectIds) ins.run(id, sid);
         }
-        logAdminAction(req, "NOTICE_UPDATE", "notice", `Updated notice #${id}`, 1);
+        logAdminAction(req, "NOTICE_UPDATE", "notice", `Updated notice ${id}`, 1);
     });
 
     updateTx();
@@ -2236,7 +2258,7 @@ app.patch("/api/notices/:id/publish", authenticate, adminOnly, (req, res) => {
     if (!result.changes) {
         return res.status(404).json({ success: false, message: "Notice not found" });
     }
-    logAdminAction(req, "NOTICE_PUBLISH", "notice", `${isPublished ? "Published" : "Unpublished"} notice #${id}`, 1);
+    logAdminAction(req, "NOTICE_PUBLISH", "notice", `${isPublished ? "Published" : "Unpublished"} notice ${id}`, 1);
     res.json({ success: true, message: isPublished ? "Notice published" : "Notice unpublished" });
 });
 
@@ -2249,7 +2271,7 @@ app.delete("/api/notices/:id", authenticate, adminOnly, (req, res) => {
     const delTx = db.transaction(() => {
         const result = db.prepare("DELETE FROM notices WHERE id=?").run(id);
         if (result.changes > 0) {
-            logAdminAction(req, "NOTICE_DELETE", "notice", `Deleted notice #${id}`, 1);
+            logAdminAction(req, "NOTICE_DELETE", "notice", `Deleted notice ${id}`, 1);
         }
         return result;
     });
@@ -2365,7 +2387,7 @@ app.post("/api/events", authenticate, adminOnly, (req, res) => {
             const ins = db.prepare("INSERT OR IGNORE INTO event_subjects(event_id, subject_id) VALUES(?, ?)");
             for (const sid of subjectIds) ins.run(eid, sid);
         }
-        logAdminAction(req, "EVENT_CREATE", "event", `Created event #${eid}: ${cleanTitle}`, 1);
+        logAdminAction(req, "EVENT_CREATE", "event", `Created event ${eid}: ${cleanTitle}`, 1);
         return eid;
     });
 
@@ -2416,7 +2438,7 @@ app.put("/api/events/:id", authenticate, adminOnly, (req, res) => {
             const ins = db.prepare("INSERT OR IGNORE INTO event_subjects(event_id, subject_id) VALUES(?, ?)");
             for (const sid of subjectIds) ins.run(id, sid);
         }
-        logAdminAction(req, "EVENT_UPDATE", "event", `Updated event #${id}`, 1);
+        logAdminAction(req, "EVENT_UPDATE", "event", `Updated event ${id}`, 1);
     });
 
     updateTx();
@@ -2433,7 +2455,7 @@ app.patch("/api/events/:id/publish", authenticate, adminOnly, (req, res) => {
     if (!result.changes) {
         return res.status(404).json({ success: false, message: "Event not found" });
     }
-    logAdminAction(req, "EVENT_PUBLISH", "event", `${isPublished ? "Published" : "Unpublished"} event #${id}`, 1);
+    logAdminAction(req, "EVENT_PUBLISH", "event", `${isPublished ? "Published" : "Unpublished"} event ${id}`, 1);
     res.json({ success: true, message: isPublished ? "Event published" : "Event unpublished" });
 });
 
@@ -2446,7 +2468,7 @@ app.delete("/api/events/:id", authenticate, adminOnly, (req, res) => {
     const delTx = db.transaction(() => {
         const result = db.prepare("DELETE FROM events WHERE id=?").run(id);
         if (result.changes > 0) {
-            logAdminAction(req, "EVENT_DELETE", "event", `Deleted event #${id}`, 1);
+            logAdminAction(req, "EVENT_DELETE", "event", `Deleted event ${id}`, 1);
         }
         return result;
     });
