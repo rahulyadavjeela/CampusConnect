@@ -181,4 +181,8 @@ jobs:
 
               sudo docker ps --filter name=campusconnect
               curl -fsS http://127.0.0.1/api/health
+
+              # Safe non-destructive retention: keep 10 newest scheduled deployment backups (YYYYMMDD-HHMMSS) and prune dangling image layers only.
+              (ls -1t /opt/campusconnect-backups/campusconnect-[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]-[0-9][0-9][0-9][0-9][0-9][0-9].db 2>/dev/null || true) | tail -n +11 | xargs -r sudo rm -f
+              sudo docker image prune -f >/dev/null 2>&1 || true
           REMOTE

@@ -16,6 +16,8 @@ build/
 
 # Database and logs
 database/*.db
+database/*.db-shm
+database/*.db-wal
 database/*.sqlite
 database/*.sqlite3
 *.log

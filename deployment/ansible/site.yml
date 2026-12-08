@@ -31,6 +31,7 @@
     - name: Verify Docker daemon is responsive
       ansible.builtin.command: docker info
       changed_when: false
+      check_mode: false
 
     - name: Ensure application directories exist
       ansible.builtin.file:
@@ -80,6 +81,7 @@
     - name: Validate Nginx configuration before starting or reloading
       ansible.builtin.command: nginx -t
       changed_when: false
+      check_mode: false
 
     - name: Ensure Nginx service is running and enabled
       ansible.builtin.service:
@@ -94,6 +96,7 @@
       ansible.builtin.command: docker inspect -f '{{ "{{.State.Running}}" }}' campusconnect
       register: container_state
       changed_when: false
+      check_mode: false
 
     - name: Assert CampusConnect container is running
       ansible.builtin.assert:
@@ -108,6 +111,7 @@
         return_content: true
         status_code: 200
       register: backend_health
+      check_mode: false
 
     - name: Verify Nginx proxied health endpoint on port 80
       ansible.builtin.uri:
@@ -116,6 +120,7 @@
         return_content: true
         status_code: 200
       register: proxy_health
+      check_mode: false
 
     - name: Assert both health responses report success
       ansible.builtin.assert:

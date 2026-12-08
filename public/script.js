@@ -35,6 +35,28 @@ function message(text, type = "error") {
   $("authMessage").className = `message ${text ? type : ""}`;
 }
 
+// Allow students to request another verification email after a failed unverified login.
+const resendVerificationButton = document.createElement("button");
+resendVerificationButton.type = "button";
+resendVerificationButton.className = "button secondary-button";
+resendVerificationButton.textContent = "Resend verification email";
+resendVerificationButton.hidden = true;
+$("authMessage").insertAdjacentElement("afterend",resendVerificationButton);
+
+resendVerificationButton.addEventListener("click",async () => {
+  try {
+    const email = $("email").value.trim();
+    if (!email) throw new Error("Enter your email address first.");
+    const result = await request("/resend-verification",{
+      method:"POST",
+      body:JSON.stringify({email})
+    });
+    message(result.message,"success");
+  } catch(error) {
+    message(error.message);
+  }
+});
+
 function setAuthMode(mode) {
   const register = mode === "register";
   $("loginForm").classList.toggle("hidden", register);
@@ -45,6 +67,7 @@ function setAuthMode(mode) {
   $("authSubtitle").textContent = register
     ? "Join your campus community in a few steps."
     : "Enter your details to access your account.";
+  resendVerificationButton.hidden = true;
   message("");
 }
 
@@ -111,28 +134,6 @@ $("registerForm").addEventListener("submit", async event => {
   } finally {
     button.disabled = false;
     button.innerHTML = "Create account <span>→</span>";
-  }
-});
-
-// Allow students to request another verification email after a failed unverified login.
-const resendVerificationButton = document.createElement("button");
-resendVerificationButton.type = "button";
-resendVerificationButton.className = "button secondary-button";
-resendVerificationButton.textContent = "Resend verification email";
-resendVerificationButton.hidden = true;
-$("authMessage").insertAdjacentElement("afterend",resendVerificationButton);
-
-resendVerificationButton.addEventListener("click",async () => {
-  try {
-    const email = $("email").value.trim();
-    if (!email) throw new Error("Enter your email address first.");
-    const result = await request("/resend-verification",{
-      method:"POST",
-      body:JSON.stringify({email})
-    });
-    message(result.message,"success");
-  } catch(error) {
-    message(error.message);
   }
 });
 
@@ -246,6 +247,14 @@ async function loadEvents() {
     date.textContent = "Event date: " + event.event_date;
 
     item.append(title, description, date);
+
+    if (currentUser.role === "admin") {
+      const button = document.createElement("button");
+      button.className = "delete-button";
+      button.textContent = "Delete event";
+      button.onclick = () => deleteEvent(event.id);
+      item.append(button);
+    }
     container.append(item);
   });
 }
@@ -428,6 +437,17 @@ async function deleteNotice(id) {
   }
 }
 
+async function deleteEvent(id) {
+  if (!confirm("Are you sure you want to delete this event?")) return;
+  try {
+    await request(`/events/${id}`, { method: "DELETE" });
+    await loadEvents();
+    notify("Event deleted.");
+  } catch (error) {
+    notify(error.message);
+  }
+}
+
 async function deleteStudent(id) {
   if (!confirm("Are you sure you want to delete this student?")) return;
   try {
@@ -449,6 +469,7 @@ $("logoutButton").addEventListener("click", () => {
   $("registerForm").reset();
   $("email").value = "";
   $("password").value = "";
+  resendVerificationButton.hidden = true;
   setAuthMode("login");
   updateNavigation();
 

@@ -9,24 +9,42 @@ const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 const crypto = require("crypto");
 const nodemailer = require("nodemailer");
+const rateLimit = require("express-rate-limit");
 
 const app = express();
 const PORT = process.env.PORT || 5000;
+
+app.set("trust proxy", 1);
 
 if (!process.env.JWT_SECRET) {
     throw new Error("JWT_SECRET missing");
 }
 
-fs.mkdirSync(path.join(__dirname, "database"), { recursive: true });
+const dbPath = process.env.DB_PATH || path.join(__dirname, "database", "campusconnect.db");
+fs.mkdirSync(path.dirname(dbPath), { recursive: true });
 
-const db = new Database(
-    path.join(__dirname, "database", "campusconnect.db")
-);
+const db = new Database(dbPath);
 
 db.pragma("journal_mode = WAL");
 db.pragma("foreign_keys = ON");
 
-app.use(cors());
+const defaultOrigins = [`http://localhost:${PORT}`, `http://127.0.0.1:${PORT}`];
+const configuredOrigins = (process.env.CORS_ORIGIN || process.env.APP_URL || "")
+    .split(",")
+    .map(origin => origin.trim().replace(/\/+$/, ""))
+    .filter(Boolean);
+const allowedOrigins = configuredOrigins.length > 0 ? configuredOrigins : defaultOrigins;
+
+app.use(cors({
+    origin(origin, callback) {
+        if (!origin || allowedOrigins.includes(origin.replace(/\/+$/, ""))) {
+            return callback(null, true);
+        }
+        const corsError = new Error("CORS origin not allowed");
+        corsError.status = 403;
+        return callback(corsError);
+    }
+}));
 app.use(express.json());
 app.use(express.static(path.join(__dirname, "public")));
 
@@ -105,6 +123,15 @@ function makeVerificationToken(userId) {
     return token;
 }
 
+function escapeHtml(value) {
+    return String(value || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}
+
 async function sendVerificationEmail(user, token) {
     if (!process.env.SMTP_HOST || !process.env.SMTP_USER ||
         !process.env.SMTP_PASS || !process.env.APP_URL) {
@@ -112,6 +139,8 @@ async function sendVerificationEmail(user, token) {
     }
 
     const link = `${process.env.APP_URL.replace(/\/+$/, "")}/api/verify-email?token=${encodeURIComponent(token)}`;
+    const safeName = escapeHtml(user.name);
+    const safeLink = escapeHtml(link);
 
     await mailer.sendMail({
         from: process.env.SMTP_USER,
@@ -120,28 +149,45 @@ async function sendVerificationEmail(user, token) {
         text: `Hello ${user.name}, verify your CampusConnect account using this link: ${link}\nThis link expires in 24 hours.`,
         html: `
             <div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;padding:28px">
-              <h2>Welcome to CampusConnect, ${user.name}!</h2>
+              <h2>Welcome to CampusConnect, ${safeName}!</h2>
               <p>Please verify your email address to activate your account.</p>
-              <p><a href="${link}" style="display:inline-block;padding:13px 22px;background:#635bdb;color:white;text-decoration:none;border-radius:8px">Verify email address</a></p>
+              <p><a href="${safeLink}" style="display:inline-block;padding:13px 22px;background:#635bdb;color:white;text-decoration:none;border-radius:8px">Verify email address</a></p>
               <p>This link expires in 24 hours.</p>
             </div>
         `
     });
 }
 
-const adminEmail = "admin@campusconnect.com";
+const adminEmail = (process.env.ADMIN_EMAIL || "admin@campusconnect.com").trim().toLowerCase();
+const adminPassword = process.env.ADMIN_PASSWORD || "";
 
-if (!db.prepare("SELECT id FROM users WHERE email=?").get(adminEmail)) {
-    db.prepare(`
-        INSERT INTO users(name,email,password,role)
-        VALUES(?,?,?,?)
-    `).run(
-        "Campus Administrator",
-        adminEmail,
-        bcrypt.hashSync("Admin@123", 12),
-        "admin"
-    );
+if (!db.prepare("SELECT id FROM users WHERE role='admin' LIMIT 1").get() &&
+    !db.prepare("SELECT id FROM users WHERE email=?").get(adminEmail)) {
+    if (adminPassword.length >= 8) {
+        db.prepare(`
+            INSERT INTO users(name,email,password,role,email_verified)
+            VALUES(?,?,?,?,1)
+        `).run(
+            "Campus Administrator",
+            adminEmail,
+            bcrypt.hashSync(adminPassword, 12),
+            "admin"
+        );
+    } else {
+        console.warn("No admin account exists and ADMIN_PASSWORD (8+ chars) is not set; skipping initial admin seed.");
+    }
 }
+
+const authLimiter = rateLimit({
+    windowMs: Number(process.env.RATE_LIMIT_WINDOW_MS || 15 * 60 * 1000),
+    limit: Number(process.env.RATE_LIMIT_MAX || 20),
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    message: {
+        success: false,
+        message: "Too many authentication attempts. Please try again later."
+    }
+});
 
 function authenticate(req,res,next) {
     const header = req.headers.authorization;
@@ -179,7 +225,7 @@ app.get("/api/health",(req,res) => {
     });
 });
 
-app.post("/api/register", async (req,res) => {
+app.post("/api/register", authLimiter, async (req,res) => {
     let newUserId = null;
 
     try {
@@ -259,7 +305,7 @@ app.get("/api/verify-email",(req,res) => {
     res.send("<!doctype html><html><head><meta charset='utf-8'><title>Email verified</title></head><body style='font-family:Arial;text-align:center;padding:60px'><h1>Email verified successfully!</h1><p>Your CampusConnect account is now active. You can close this page and sign in.</p><a href='/#login'>Go to CampusConnect login</a></body></html>");
 });
 
-app.post("/api/resend-verification",async (req,res) => {
+app.post("/api/resend-verification", authLimiter, async (req,res) => {
     const email = String(req.body.email || "").trim().toLowerCase();
     const user = db.prepare("SELECT id,name,email,email_verified FROM users WHERE email=? AND role='student'").get(email);
 
@@ -278,7 +324,7 @@ app.post("/api/resend-verification",async (req,res) => {
     }
 });
 
-app.post("/api/login",(req,res) => {
+app.post("/api/login", authLimiter, (req,res) => {
     const {email,password} = req.body;
 
     if (!email || !password) {
@@ -506,11 +552,31 @@ app.post("/api/events",authenticate,adminOnly,(req,res) => {
     });
 });
 
+app.delete("/api/events/:id",authenticate,adminOnly,(req,res) => {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) {
+        return res.status(400).json({success:false,message:"Invalid event ID"});
+    }
+
+    const result = db.prepare(
+        "DELETE FROM events WHERE id=?"
+    ).run(id);
+
+    if (!result.changes) {
+        return res.status(404).json({success:false,message:"Event not found"});
+    }
+
+    res.json({success:true,message:"Event deleted"});
+});
+
 app.use("/api",(req,res) => {
     res.status(404).json({success:false,message:"API not found"});
 });
 
 app.use((err,req,res,next) => {
+    if (err.status === 403) {
+        return res.status(403).json({success:false,message:err.message});
+    }
     console.error(err);
     res.status(500).json({success:false,message:"Internal server error"});
 });
