@@ -12,7 +12,7 @@
 </head>
 <body>
 
-<header class="navbar">
+<header class="navbar" id="topNavbar">
   <a class="logo" href="#home"><span class="logo-mark">C</span> Campus<span>Connect</span></a>
   <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation">☰</button>
   <nav id="mainNav">
@@ -28,7 +28,7 @@
   <div class="hero-content reveal">
     <div class="eyebrow"><span class="live-dot"></span> SMART CAMPUS MANAGEMENT PLATFORM</div>
     <h1>One campus.<br><span>Endless possibilities.</span></h1>
-    <p>Bring your campus community together. Manage students, track attendance, share announcements and discover campus events — all from one connected platform.</p>
+    <p>Bring your campus community together. Manage students, track subject-wise attendance, share targeted announcements and discover campus events — all from one connected platform.</p>
     <div class="hero-actions">
       <a href="#login" class="button primary-button">Get started <span>→</span></a>
       <a href="#features" class="button secondary-button">Explore features</a>
@@ -47,9 +47,9 @@
       <div class="preview-body">
         <div class="preview-welcome"><div><small>YOUR CAMPUS AT A GLANCE</small><h3>Welcome to your campus</h3></div><div class="avatar">CC</div></div>
         <div class="preview-stats">
-          <div class="mini-stat"><span class="mini-icon purple">♙</span><small>Students</small><strong>Management</strong></div>
-          <div class="mini-stat"><span class="mini-icon blue">▤</span><small>Attendance</small><strong>Tracking</strong></div>
-          <div class="mini-stat"><span class="mini-icon orange">◈</span><small>Campus</small><strong>Activities</strong></div>
+          <div class="mini-stat"><span class="mini-icon purple">♙</span><small>Students</small><strong>Rosters</strong></div>
+          <div class="mini-stat"><span class="mini-icon blue">▤</span><small>Attendance</small><strong>Subject-Wise</strong></div>
+          <div class="mini-stat"><span class="mini-icon orange">◈</span><small>Campus</small><strong>Notices &amp; Events</strong></div>
         </div>
         <div class="preview-bottom">
           <div><small>YOUR DIGITAL CAMPUS</small><strong>Everything in one place.</strong></div>
@@ -69,22 +69,22 @@
     <p>Simple tools that make everyday campus management easier and more connected.</p>
   </div>
   <div class="feature-grid">
-    <article class="feature-card reveal"><div class="feature-icon purple">♙</div><span class="feature-number">01 / PEOPLE</span><h3>Student Management</h3><p>Keep student profiles and academic information organised in one place.</p><span class="card-link">Explore portal <b>↗</b></span></article>
-    <article class="feature-card reveal"><div class="feature-icon blue">▤</div><span class="feature-number">02 / TRACKING</span><h3>Attendance Tracking</h3><p>Record and review attendance with a simple, accessible system.</p><span class="card-link">Stay informed <b>↗</b></span></article>
-    <article class="feature-card reveal"><div class="feature-icon orange">◈</div><span class="feature-number">03 / UPDATES</span><h3>Campus Notices</h3><p>Keep everyone updated with important academic announcements.</p><span class="card-link">Read updates <b>↗</b></span></article>
-    <article class="feature-card reveal"><div class="feature-icon green">✳</div><span class="feature-number">04 / COMMUNITY</span><h3>Campus Events</h3><p>Discover upcoming activities and stay involved in campus life.</p><span class="card-link">Discover events <b>↗</b></span></article>
+    <article class="feature-card reveal"><div class="feature-icon purple">♙</div><span class="feature-number">01 / PEOPLE</span><h3>Student Management</h3><p>Search, manage and enroll students independently across academic subjects.</p><span class="card-link">Explore portal <b>↗</b></span></article>
+    <article class="feature-card reveal"><div class="feature-icon blue">▤</div><span class="feature-number">02 / TRACKING</span><h3>Subject Attendance</h3><p>Mark, rectify, reset and audit class rosters by subject and date with CSV analytics.</p><span class="card-link">Stay informed <b>↗</b></span></article>
+    <article class="feature-card reveal"><div class="feature-icon orange">◈</div><span class="feature-number">03 / UPDATES</span><h3>Campus Notices</h3><p>Publish priority announcements to all students or targeted academic subjects.</p><span class="card-link">Read updates <b>↗</b></span></article>
+    <article class="feature-card reveal"><div class="feature-icon green">✳</div><span class="feature-number">04 / COMMUNITY</span><h3>Campus Events</h3><p>Organize workshops, seminars and campus events with upcoming &amp; archive views.</p><span class="card-link">Discover events <b>↗</b></span></article>
   </div>
 </section>
 
 <section class="about-section" id="about">
   <div class="about-inner reveal">
     <div><span class="eyebrow">THE CAMPUSCONNECT DIFFERENCE</span><h2>Less complexity.<br><span>More connection.</span></h2></div>
-    <p>CampusConnect brings essential campus activities into one convenient digital space. Designed to help students and administrators stay organised, informed and connected.</p>
+    <p>CampusConnect brings essential academic workflows into one convenient digital space. Designed to help administrators and students stay organised, informed and connected.</p>
   </div>
   <div class="about-points">
     <div><strong>01</strong><span>One central platform</span></div>
-    <div><strong>02</strong><span>Role-based access</span></div>
-    <div><strong>03</strong><span>Connected campus updates</span></div>
+    <div><strong>02</strong><span>Strict role-based access</span></div>
+    <div><strong>03</strong><span>Subject-wise attendance &amp; audits</span></div>
   </div>
 </section>
 
@@ -92,10 +92,10 @@
   <div class="login-intro reveal">
     <span class="eyebrow">YOUR CAMPUS IS ONE CLICK AWAY</span>
     <h2>Welcome to<br><span>your campus.</span></h2>
-    <p>Sign in to access your campus portal, stay updated and make the most of your campus experience.</p>
-    <div class="login-benefit"><span>✓</span> Secure account access</div>
-    <div class="login-benefit"><span>✓</span> Personalised campus information</div>
-    <div class="login-benefit"><span>✓</span> Notices, attendance and events</div>
+    <p>Sign in to access your campus portal, view subject-wise attendance and stay updated.</p>
+    <div class="login-benefit"><span>✓</span> Secure JWT &amp; bcrypt-verified access</div>
+    <div class="login-benefit"><span>✓</span> Subject-wise attendance &amp; analytics</div>
+    <div class="login-benefit"><span>✓</span> Targeted notices, events and rosters</div>
   </div>
 
   <div class="login-card reveal" id="authCard">
@@ -125,47 +125,685 @@
 </section>
 
 <section id="dashboard" class="dashboard hidden">
-  <div class="dashboard-header">
-    <div><span class="eyebrow">YOUR DIGITAL CAMPUS</span><h2 id="welcomeText">Dashboard</h2><p>Here's what's happening on your campus.</p></div>
-    <button id="logoutButton" class="logout-button">↪ Sign out</button>
-  </div>
-  <div class="dashboard-grid">
-    <article class="panel"><div class="panel-heading"><span class="feature-icon blue">▤</span><h3>Attendance</h3></div><div id="attendanceList">Loading attendance...</div></article>
-    <article class="panel"><div class="panel-heading"><span class="feature-icon orange">◈</span><h3>Campus Notices</h3></div><div id="noticeList">Loading notices...</div></article>
-    <article class="panel"><div class="panel-heading"><span class="feature-icon green">✳</span><h3>Upcoming Events</h3></div><div id="eventList">Loading events...</div></article>
+  <div class="portal-shell">
+    <aside class="portal-sidebar" id="portalSidebar" aria-label="Portal navigation">
+      <div class="sidebar-brand">
+        <span class="logo-mark">C</span>
+        <div>
+          <strong>CampusConnect</strong>
+          <small id="sidebarRoleBadge">Portal</small>
+        </div>
+        <button type="button" class="sidebar-close" id="sidebarClose" aria-label="Close sidebar">✕</button>
+      </div>
 
-    <article class="panel admin-panel hidden" id="adminPanel">
-      <div class="panel-heading"><span class="feature-icon purple">＋</span><h3>Publish a notice</h3></div>
-      <form id="noticeForm"><input id="noticeTitle" placeholder="Notice title" required><textarea id="noticeContent" placeholder="Write your announcement..." required></textarea><button class="button primary-button">Publish notice →</button></form>
-      <hr><div class="panel-heading"><h3>Create an event</h3></div>
-      <form id="eventForm"><input id="eventTitle" placeholder="Event title" required><textarea id="eventDescription" placeholder="Event description" required></textarea><label for="eventDate">Event date</label><input id="eventDate" type="date" required><button class="button primary-button">Create event →</button></form>
-      <hr><h3>Add a student</h3>
-      <form id="createStudentForm">
-        <input id="newStudentName" placeholder="Student full name" required>
-        <input id="newStudentEmail" type="email" placeholder="Student email address" required>
-        <input id="newStudentPassword" type="password" minlength="8" placeholder="Temporary password (8+ characters)" required>
-        <button class="button primary-button" type="submit">Add student →</button>
-      </form>
-      <hr><h3>Student records</h3><div id="studentList"></div>
-    </article>
-    <article class="panel admin-panel hidden" id="attendanceAdmin">
-      <div class="panel-heading"><span class="feature-icon blue">✓</span><h3>Record attendance</h3></div>
-      <form id="attendanceForm">
-        <label for="attendanceStudentId">Select student</label>
-        <select id="attendanceStudentId" required><option value="">Loading students...</option></select>
-        <input id="attendanceSubject" placeholder="Subject" required>
-        <label for="attendanceDate">Date</label><input id="attendanceDate" type="date" required>
-        <select id="attendanceStatus"><option>Present</option><option>Absent</option></select>
-        <button class="button primary-button">Save attendance →</button>
-      </form>
-      <hr><h3>View student attendance</h3>
-      <select id="attendanceViewStudent"><option value="">Select a student</option></select>
-      <button id="viewAttendanceButton" type="button" class="button secondary-button">View records</button>
-      <div id="adminAttendanceRecords"></div>
-    </article>
+      <nav id="adminNav" class="sidebar-nav hidden" aria-label="Administrator navigation">
+        <button type="button" class="sidebar-link active" data-view="admin-overview"><span>◈</span> Overview</button>
+        <button type="button" class="sidebar-link" data-view="admin-students"><span>♙</span> Students</button>
+        <button type="button" class="sidebar-link" data-view="admin-subjects"><span>◫</span> Subjects</button>
+        <button type="button" class="sidebar-link" data-view="admin-enrollments"><span>⇄</span> Subject Enrollments</button>
+        <button type="button" class="sidebar-link" data-view="admin-attendance"><span>✓</span> Attendance</button>
+        <button type="button" class="sidebar-link" data-view="admin-history"><span>▤</span> Attendance History</button>
+        <button type="button" class="sidebar-link" data-view="admin-reset"><span>↺</span> Reset / Rectify</button>
+        <button type="button" class="sidebar-link" data-view="admin-notices"><span>⚑</span> Notices</button>
+        <button type="button" class="sidebar-link" data-view="admin-events"><span>✳</span> Events</button>
+        <button type="button" class="sidebar-link" data-view="admin-reports"><span>▥</span> Reports</button>
+        <button type="button" class="sidebar-link" data-view="admin-audit"><span>☰</span> Audit Logs</button>
+        <button type="button" class="sidebar-link" data-view="admin-profile"><span>⚙</span> Admin Profile</button>
+      </nav>
+
+      <nav id="studentNav" class="sidebar-nav hidden" aria-label="Student navigation">
+        <button type="button" class="sidebar-link active" data-view="student-overview"><span>◈</span> Overview</button>
+        <button type="button" class="sidebar-link" data-view="student-subjects"><span>◫</span> Subjects</button>
+        <button type="button" class="sidebar-link" data-view="student-history"><span>▤</span> Attendance History</button>
+        <button type="button" class="sidebar-link" data-view="student-notices"><span>⚑</span> Notices</button>
+        <button type="button" class="sidebar-link" data-view="student-events"><span>✳</span> Events</button>
+        <button type="button" class="sidebar-link" data-view="student-profile"><span>♙</span> Profile</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="logoutButton" class="logout-button full-width" type="button">↪ Logout</button>
+      </div>
+    </aside>
+
+    <div class="portal-main">
+      <div class="dashboard-header">
+        <div class="header-left">
+          <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Open menu">☰</button>
+          <div>
+            <span class="eyebrow">YOUR DIGITAL CAMPUS</span>
+            <h2 id="welcomeText">Dashboard</h2>
+            <p id="profileSubtitle">Loading profile...</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="button secondary-button compact-button" id="refreshPortalButton">↻ Refresh</button>
+        </div>
+      </div>
+
+      <!-- ADMIN VIEWS -->
+      <div id="adminViews" class="hidden">
+        <!-- 1. Overview -->
+        <section class="portal-view" id="view-admin-overview">
+          <div class="kpi-grid kpi-grid-5">
+            <article class="kpi-card"><small>Total Students</small><strong id="kpiTotalStudents">—</strong><span class="kpi-meta">Registered students</span></article>
+            <article class="kpi-card"><small>Total Subjects</small><strong id="kpiTotalSubjects">—</strong><span class="kpi-meta" id="kpiTotalEnrollmentsMeta">Active courses</span></article>
+            <article class="kpi-card"><small>Attendance Sessions</small><strong id="kpiTotalSessions">—</strong><span class="kpi-meta">Subject-date logs</span></article>
+            <article class="kpi-card"><small>Today's Attendance</small><strong id="kpiTodayAttendance">—</strong><span class="kpi-meta" id="kpiTodayMeta">Loading today...</span></article>
+            <article class="kpi-card"><small>Overall Average</small><strong id="kpiAvgAttendance">—</strong><span class="kpi-meta" id="kpiLowAttendanceMeta">Loading...</span></article>
+          </div>
+
+          <div class="portal-two-col">
+            <article class="panel">
+              <div class="panel-heading"><span class="feature-icon blue">◫</span><h3>Subject-Wise Attendance Overview</h3></div>
+              <div id="adminOverviewSubjects" class="stack-list">Loading subjects...</div>
+            </article>
+            <article class="panel">
+              <div class="panel-heading"><span class="feature-icon orange">▥</span><h3>Recent Session Trend</h3></div>
+              <div id="adminTrendChart" class="chart-box">Loading attendance trend...</div>
+            </article>
+          </div>
+
+          <div class="portal-two-col overview-extra-grid">
+            <article class="panel">
+              <div class="panel-heading"><span class="feature-icon orange">⚑</span><h3>Latest Notices</h3></div>
+              <div id="adminOverviewNotices" class="stack-list">Loading notices...</div>
+            </article>
+            <article class="panel">
+              <div class="panel-heading"><span class="feature-icon green">✳</span><h3>Upcoming Events</h3></div>
+              <div id="adminOverviewEvents" class="stack-list">Loading events...</div>
+            </article>
+          </div>
+
+          <article class="panel" style="margin-top:18px">
+            <div class="panel-heading"><span class="feature-icon purple">☰</span><h3>Recent Audit Activity</h3></div>
+            <div id="adminOverviewAudit" class="stack-list">Loading audit logs...</div>
+          </article>
+        </section>
+
+        <!-- 2. Students -->
+        <section class="portal-view hidden" id="view-admin-students">
+          <article class="panel">
+            <div class="panel-toolbar">
+              <div>
+                <h3>Student Management</h3>
+                <p class="muted-sub">Create, edit, search, assign subject enrollments, and monitor attendance.</p>
+              </div>
+              <button type="button" class="button primary-button compact-button" id="toggleAddStudentBtn">+ Add Student</button>
+            </div>
+
+            <form id="createStudentForm" class="inline-panel hidden">
+              <div class="form-grid-3">
+                <div><label for="newStudentName">Full Name</label><input id="newStudentName" placeholder="Student full name" required></div>
+                <div><label for="newStudentEmail">Email Address</label><input id="newStudentEmail" type="email" placeholder="student@example.com" required></div>
+                <div><label for="newStudentPassword">Password (optional)</label><input id="newStudentPassword" type="password" placeholder="Blank = default (123456789)"></div>
+              </div>
+              <div class="field-block">
+                <label>Enroll in Subjects</label>
+                <div id="newStudentSubjectsGrid" class="checkbox-grid"></div>
+              </div>
+              <div class="form-actions-row">
+                <label class="checkbox-inline"><input type="checkbox" id="newStudentSendVerify"> Send verification email (leave unchecked to activate immediately)</label>
+                <button class="button primary-button compact-button" type="submit">Add student →</button>
+              </div>
+            </form>
+
+            <div class="filter-bar">
+              <input id="studentSearchInput" type="search" placeholder="Search by name, email or ID..." aria-label="Search students">
+              <select id="studentSubjectFilter" aria-label="Filter by subject"><option value="">All Subjects</option></select>
+              <select id="studentAttendanceFilter" aria-label="Filter by attendance percentage">
+                <option value="all">All Attendance %</option>
+                <option value="below_75">Below 75%</option>
+                <option value="above_75">75% &amp; Above</option>
+              </select>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr><th>ID</th><th>Name</th><th>Email</th><th>Status</th><th>Subjects</th><th>Attendance</th><th>Actions</th></tr>
+                </thead>
+                <tbody id="studentTableBody"><tr><td colspan="7">Loading students...</td></tr></tbody>
+              </table>
+            </div>
+
+            <div class="pagination-bar" id="studentPagination"></div>
+          </article>
+        </section>
+
+        <!-- 3. Subjects -->
+        <section class="portal-view hidden" id="view-admin-subjects">
+          <article class="panel">
+            <div class="panel-toolbar">
+              <div><h3>Academic Subjects</h3><p class="muted-sub">Real-time subject rosters, attendance sessions, and subject creation.</p></div>
+            </div>
+            <div id="adminSubjectsGrid" class="subject-cards-grid">Loading subjects...</div>
+            <hr>
+            <h3>Add New Subject</h3>
+            <form id="createSubjectForm" class="form-grid-3">
+              <div><label for="newSubjectCode">Subject Code</label><input id="newSubjectCode" placeholder="e.g. AI101" maxlength="16" required></div>
+              <div><label for="newSubjectName">Subject Name</label><input id="newSubjectName" placeholder="Artificial Intelligence" required></div>
+              <div><label for="newSubjectDesc">Description</label><input id="newSubjectDesc" placeholder="Short course overview"></div>
+              <div class="form-actions-row">
+                <label class="checkbox-inline"><input type="checkbox" id="newSubjectEnrollAll" checked> Enroll all existing students immediately</label>
+                <button type="submit" class="button primary-button compact-button">Create subject →</button>
+              </div>
+            </form>
+          </article>
+        </section>
+
+        <!-- 4. Subject Enrollments -->
+        <section class="portal-view hidden" id="view-admin-enrollments">
+          <article class="panel">
+            <div class="panel-toolbar">
+              <div>
+                <h3>Subject-Wise Student Enrollments</h3>
+                <p class="muted-sub">Add or remove students per subject independently without affecting student accounts or historical attendance.</p>
+              </div>
+            </div>
+            <div class="filter-bar">
+              <div><label for="enrollSubjectSelect">Subject</label><select id="enrollSubjectSelect"></select></div>
+              <div><label for="enrollSearchInput">Search Students</label><input id="enrollSearchInput" type="search" placeholder="Search name, email or ID..."></div>
+              <div class="align-end"><button type="button" class="button secondary-button compact-button" id="reloadEnrollRosterBtn">↻ Load Roster</button></div>
+            </div>
+
+            <div class="portal-two-col">
+              <div class="roster-column">
+                <div class="column-header">
+                  <h4>Enrolled in Subject <span id="enrolledCountBadge" class="status-pill verified">0</span></h4>
+                </div>
+                <div id="enrolledStudentsList" class="roster-scroll-list">Select a subject to load enrollments.</div>
+              </div>
+              <div class="roster-column">
+                <div class="column-header">
+                  <h4>Available Students <span id="availableCountBadge" class="status-pill neutral">0</span></h4>
+                  <button type="button" class="mini-btn" id="enrollAllAvailableBtn">Enroll All Listed</button>
+                </div>
+                <div id="availableStudentsList" class="roster-scroll-list">Select a subject to load available students.</div>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <!-- 5. Attendance (Mark) -->
+        <section class="portal-view hidden" id="view-admin-attendance">
+          <article class="panel">
+            <div class="panel-toolbar">
+              <div>
+                <h3>Mark Subject-Wise Attendance</h3>
+                <p class="muted-sub">Select a subject and date to mark Present/Absent for enrolled students.</p>
+              </div>
+              <span id="markSessionBadge" class="status-pill neutral">Select subject &amp; date</span>
+            </div>
+
+            <div class="filter-bar">
+              <div><label for="markSubjectSelect">Subject</label><select id="markSubjectSelect" required></select></div>
+              <div><label for="markDateInput">Attendance Date</label><input id="markDateInput" type="date" required></div>
+              <div class="align-end"><button type="button" class="button secondary-button compact-button" id="loadRosterBtn">Load Roster</button></div>
+            </div>
+
+            <div class="kpi-grid compact-kpis">
+              <article class="kpi-card"><small>Enrolled Students</small><strong id="markTotalCount">0</strong></article>
+              <article class="kpi-card"><small>Present</small><strong id="markPresentCount" class="text-green">0</strong></article>
+              <article class="kpi-card"><small>Absent</small><strong id="markAbsentCount" class="text-red">0</strong></article>
+              <article class="kpi-card"><small>Session Percentage</small><strong id="markSessionPct">0%</strong></article>
+            </div>
+
+            <div class="roster-actions">
+              <div class="btn-group">
+                <button type="button" class="button secondary-button compact-button" id="markAllPresentBtn">✓ Mark All Present</button>
+                <button type="button" class="button secondary-button compact-button" id="markAllAbsentBtn">✕ Mark All Absent</button>
+              </div>
+              <button type="button" class="button primary-button" id="saveBulkAttendanceBtn">Save Attendance →</button>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>ID</th><th>Student Name</th><th>Email</th><th>Status</th><th>Mark Attendance</th></tr></thead>
+                <tbody id="markRosterBody"><tr><td colspan="5">Select a subject and date to load enrolled students.</td></tr></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- 6. Attendance History -->
+        <section class="portal-view hidden" id="view-admin-history">
+          <article class="panel">
+            <div class="panel-toolbar">
+              <div><h3>Attendance History &amp; Lookup</h3><p class="muted-sub">Filter by subject, student, status or date range and export CSV.</p></div>
+              <button type="button" class="button primary-button compact-button" id="exportHistoryCsvBtn">↓ Export CSV</button>
+            </div>
+            <div class="filter-bar">
+              <select id="recordsSubjectFilter" aria-label="Filter records by subject"><option value="">All Subjects</option></select>
+              <select id="recordsStatusFilter" aria-label="Filter by status"><option value="">All Statuses</option><option value="Present">Present</option><option value="Absent">Absent</option></select>
+              <input id="recordsStartDate" type="date" aria-label="Start date">
+              <input id="recordsEndDate" type="date" aria-label="End date">
+              <input id="recordsSearchInput" type="search" placeholder="Search student name, email or ID..." aria-label="Search records">
+              <button type="button" class="button secondary-button compact-button" id="applyRecordsFilterBtn">Apply</button>
+            </div>
+
+            <div id="recordsSummaryBar" class="summary-strip">No records loaded.</div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Date</th><th>Subject</th><th>Student ID</th><th>Student Name</th><th>Status</th><th>Updated</th></tr></thead>
+                <tbody id="adminRecordsBody"><tr><td colspan="6">Loading attendance records...</td></tr></tbody>
+              </table>
+            </div>
+            <div class="pagination-bar" id="recordsPagination"></div>
+          </article>
+        </section>
+
+        <!-- 7. Reset / Rectify Attendance -->
+        <section class="portal-view hidden" id="view-admin-reset">
+          <div class="portal-two-col">
+            <article class="panel">
+              <div class="panel-heading"><span class="feature-icon blue">✎</span><h3>Rectify Saved Session</h3></div>
+              <p class="muted-sub">Load a previously saved session, toggle Present/Absent, and explicitly confirm overwrite.</p>
+              <div class="filter-bar">
+                <div><label for="rectifySubjectSelect">Subject</label><select id="rectifySubjectSelect"></select></div>
+                <div><label for="rectifyDateInput">Session Date</label><input id="rectifyDateInput" type="date"></div>
+                <div class="align-end"><button type="button" class="button secondary-button compact-button" id="loadRectifyBtn">Load Session</button></div>
+              </div>
+              <div id="rectifyStatusBanner" class="muted-sub" style="margin-bottom:10px">Select a subject and date to rectify.</div>
+              <div class="table-wrap" style="max-height:360px;overflow:auto">
+                <table class="data-table">
+                  <thead><tr><th>ID</th><th>Student</th><th>Status</th><th>Action</th></tr></thead>
+                  <tbody id="rectifyBody"><tr><td colspan="4">No session loaded.</td></tr></tbody>
+                </table>
+              </div>
+              <div class="form-actions-row" style="margin-top:14px">
+                <button type="button" class="button primary-button" id="saveRectifyBtn" disabled>Confirm &amp; Rectify Session →</button>
+              </div>
+            </article>
+
+            <article class="panel danger-panel">
+              <div class="panel-heading"><span class="feature-icon orange">↺</span><h3>Reset Attendance Records</h3></div>
+              <p class="muted-sub">Safely delete ONLY matching attendance records. Students, subjects, and enrollments are never deleted.</p>
+              <form id="resetAttendanceForm">
+                <label for="resetScopeSelect">Reset Scope</label>
+                <select id="resetScopeSelect">
+                  <option value="subject_date">1. Selected Subject &amp; Single Date</option>
+                  <option value="all_subjects_date">2. All Subjects on a Single Date</option>
+                  <option value="subject_range">3. Selected Subject &amp; Date Range</option>
+                  <option value="all_subjects_range">4. All Subjects across Date Range</option>
+                </select>
+
+                <div id="resetSubjectWrap">
+                  <label for="resetSubjectSelect">Subject</label>
+                  <select id="resetSubjectSelect"></select>
+                </div>
+
+                <div id="resetSingleDateWrap">
+                  <label for="resetDateInput">Date</label>
+                  <input id="resetDateInput" type="date">
+                </div>
+
+                <div id="resetRangeWrap" class="hidden">
+                  <div class="form-grid-2">
+                    <div><label for="resetStartDate">Start Date</label><input id="resetStartDate" type="date"></div>
+                    <div><label for="resetEndDate">End Date</label><input id="resetEndDate" type="date"></div>
+                  </div>
+                </div>
+
+                <div class="btn-group" style="margin-top:14px">
+                  <button type="button" class="button secondary-button" id="previewResetBtn">Preview Affected Records</button>
+                  <button type="button" class="button danger-button" id="confirmResetBtn" disabled>Confirm Reset →</button>
+                </div>
+              </form>
+              <div id="resetPreviewBox" class="danger-box hidden"></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- 8. Notices -->
+        <section class="portal-view hidden" id="view-admin-notices">
+          <div class="portal-two-col">
+            <article class="panel">
+              <div class="panel-heading"><span class="feature-icon orange">⚑</span><h3 id="noticeFormHeading">Publish Notice</h3></div>
+              <form id="noticeForm">
+                <input type="hidden" id="editNoticeId">
+                <label for="noticeTitle">Title</label>
+                <input id="noticeTitle" placeholder="Notice title" required>
+                <label for="noticeContent">Content</label>
+                <textarea id="noticeContent" placeholder="Write your announcement..." required></textarea>
+                <div class="form-grid-2">
+                  <div>
+                    <label for="noticePriority">Priority</label>
+                    <select id="noticePriority">
+                      <option value="normal">Normal</option>
+                      <option value="important">Important</option>
+                      <option value="urgent">Urgent</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="noticeCategory">Category</label>
+                    <input id="noticeCategory" value="General" placeholder="Academic, Exam, General">
+                  </div>
+                </div>
+                <div class="form-grid-2">
+                  <div><label for="noticePubDate">Publication Date</label><input id="noticePubDate" type="date"></div>
+                  <div><label for="noticeExpiryDate">Expiry Date (optional)</label><input id="noticeExpiryDate" type="date"></div>
+                </div>
+                <label for="noticeAudienceType">Target Audience</label>
+                <select id="noticeAudienceType">
+                  <option value="all">All Students</option>
+                  <option value="subjects">Selected Subjects Only</option>
+                </select>
+                <div id="noticeSubjectsWrap" class="field-block hidden">
+                  <label>Target Subjects</label>
+                  <div id="noticeSubjectsCheckboxes" class="checkbox-grid"></div>
+                </div>
+                <div class="form-actions-row">
+                  <label class="checkbox-inline"><input type="checkbox" id="noticePublished" checked> Publish immediately</label>
+                  <div class="btn-group">
+                    <button type="button" class="button secondary-button compact-button hidden" id="cancelNoticeEditBtn">Cancel</button>
+                    <button class="button primary-button" id="noticeSubmitBtn" type="submit">Save Notice →</button>
+                  </div>
+                </div>
+              </form>
+            </article>
+            <article class="panel">
+              <div class="panel-toolbar">
+                <div><h3>All Notices</h3><p class="muted-sub">Search, filter, publish/unpublish, edit, or delete.</p></div>
+              </div>
+              <div class="filter-bar">
+                <input id="adminNoticeSearch" type="search" placeholder="Search notices...">
+                <select id="adminNoticeSubjectFilter"><option value="">All Audiences</option></select>
+                <select id="adminNoticePriorityFilter">
+                  <option value="">All Priorities</option>
+                  <option value="urgent">Urgent</option>
+                  <option value="important">Important</option>
+                  <option value="normal">Normal</option>
+                </select>
+              </div>
+              <div id="adminNoticeList">Loading notices...</div>
+            </article>
+          </div>
+        </section>
+
+        <!-- 9. Events -->
+        <section class="portal-view hidden" id="view-admin-events">
+          <div class="portal-two-col">
+            <article class="panel">
+              <div class="panel-heading"><span class="feature-icon green">✳</span><h3 id="eventFormHeading">Create Event</h3></div>
+              <form id="eventForm">
+                <input type="hidden" id="editEventId">
+                <label for="eventTitle">Event Title</label>
+                <input id="eventTitle" placeholder="Event title" required>
+                <label for="eventDescription">Description</label>
+                <textarea id="eventDescription" placeholder="Event details and agenda..." required></textarea>
+                <div class="form-grid-3">
+                  <div><label for="eventDate">Date</label><input id="eventDate" type="date" required></div>
+                  <div><label for="eventStartTime">Start Time</label><input id="eventStartTime" type="time"></div>
+                  <div><label for="eventEndTime">End Time</label><input id="eventEndTime" type="time"></div>
+                </div>
+                <div class="form-grid-2">
+                  <div><label for="eventVenue">Venue / Location</label><input id="eventVenue" placeholder="Auditorium / Lab"></div>
+                  <div>
+                    <label for="eventCategory">Category</label>
+                    <select id="eventCategory">
+                      <option value="General">General</option>
+                      <option value="Academic">Academic</option>
+                      <option value="Workshop">Workshop</option>
+                      <option value="Seminar">Seminar</option>
+                      <option value="Competition">Competition</option>
+                      <option value="Sports">Sports</option>
+                    </select>
+                  </div>
+                </div>
+                <label for="eventAudienceType">Target Audience</label>
+                <select id="eventAudienceType">
+                  <option value="all">All Students</option>
+                  <option value="subjects">Selected Subjects Only</option>
+                </select>
+                <div id="eventSubjectsWrap" class="field-block hidden">
+                  <label>Target Subjects</label>
+                  <div id="eventSubjectsCheckboxes" class="checkbox-grid"></div>
+                </div>
+                <div class="form-actions-row">
+                  <label class="checkbox-inline"><input type="checkbox" id="eventPublished" checked> Publish immediately</label>
+                  <div class="btn-group">
+                    <button type="button" class="button secondary-button compact-button hidden" id="cancelEventEditBtn">Cancel</button>
+                    <button class="button primary-button" id="eventSubmitBtn" type="submit">Save Event →</button>
+                  </div>
+                </div>
+              </form>
+            </article>
+            <article class="panel">
+              <div class="panel-toolbar">
+                <div><h3>Campus Events</h3><p class="muted-sub">Upcoming &amp; completed events with visibility controls.</p></div>
+              </div>
+              <div class="filter-bar">
+                <input id="adminEventSearch" type="search" placeholder="Search events...">
+                <select id="adminEventCategoryFilter">
+                  <option value="">All Categories</option>
+                  <option value="Academic">Academic</option>
+                  <option value="Workshop">Workshop</option>
+                  <option value="Seminar">Seminar</option>
+                  <option value="Competition">Competition</option>
+                  <option value="Sports">Sports</option>
+                  <option value="General">General</option>
+                </select>
+                <select id="adminEventStatusFilter">
+                  <option value="all">All Status</option>
+                  <option value="upcoming">Upcoming</option>
+                  <option value="completed">Completed</option>
+                </select>
+              </div>
+              <div id="adminEventList">Loading events...</div>
+            </article>
+          </div>
+        </section>
+
+        <!-- 10. Reports -->
+        <section class="portal-view hidden" id="view-admin-reports">
+          <article class="panel">
+            <div class="panel-toolbar">
+              <div><h3>Attendance Reports &amp; Analytics</h3><p class="muted-sub">Subject breakdowns, below-75% shortage alerts, and CSV export.</p></div>
+              <button type="button" class="button primary-button compact-button" id="exportCsvBtn">↓ Export CSV</button>
+            </div>
+            <div class="filter-bar">
+              <select id="reportsSubjectFilter" aria-label="Report subject filter"><option value="">All Subjects</option></select>
+              <input id="reportsStartDate" type="date" aria-label="Report start date">
+              <input id="reportsEndDate" type="date" aria-label="Report end date">
+              <button type="button" class="button secondary-button compact-button" id="applyReportsFilterBtn">Generate Report</button>
+            </div>
+
+            <div class="portal-two-col">
+              <div>
+                <h4 class="section-sub">Subject-Wise Summary</h4>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead><tr><th>Subject</th><th>Sessions</th><th>Present</th><th>Absent</th><th>Attendance %</th></tr></thead>
+                    <tbody id="reportsSubjectBody"></tbody>
+                  </table>
+                </div>
+              </div>
+              <div>
+                <h4 class="section-sub">Students Below 75%</h4>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead><tr><th>ID</th><th>Student</th><th>Classes</th><th>Present</th><th>%</th></tr></thead>
+                    <tbody id="reportsLowAttendanceBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <hr>
+            <h4 class="section-sub">All Students Attendance Summary</h4>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Total Classes</th><th>Present</th><th>Absent</th><th>Percentage</th></tr></thead>
+                <tbody id="reportsStudentBody"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- 11. Audit Logs -->
+        <section class="portal-view hidden" id="view-admin-audit">
+          <article class="panel">
+            <div class="panel-toolbar">
+              <div><h3>System Audit Logs</h3><p class="muted-sub">Accountable trail of attendance marks, rectifications, resets, enrollments, notices &amp; events.</p></div>
+              <select id="auditActionFilter" aria-label="Filter audit logs">
+                <option value="">All Actions</option>
+                <option value="ATTENDANCE_MARK">ATTENDANCE_MARK</option>
+                <option value="ATTENDANCE_RECTIFY">ATTENDANCE_RECTIFY</option>
+                <option value="ATTENDANCE_RESET">ATTENDANCE_RESET</option>
+                <option value="STUDENT_ENROLL">STUDENT_ENROLL</option>
+                <option value="STUDENT_UNENROLL">STUDENT_UNENROLL</option>
+                <option value="STUDENT_CREATE">STUDENT_CREATE</option>
+                <option value="STUDENT_UPDATE">STUDENT_UPDATE</option>
+                <option value="STUDENT_DELETE">STUDENT_DELETE</option>
+                <option value="NOTICE_CREATE">NOTICE_CREATE</option>
+                <option value="EVENT_CREATE">EVENT_CREATE</option>
+              </select>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Time (UTC)</th><th>Admin</th><th>Action</th><th>Target</th><th>Details</th></tr></thead>
+                <tbody id="auditLogsBody"><tr><td colspan="5">Loading audit logs...</td></tr></tbody>
+              </table>
+            </div>
+            <div class="pagination-bar" id="auditPagination"></div>
+          </article>
+        </section>
+
+        <!-- 12. Admin Profile -->
+        <section class="portal-view hidden" id="view-admin-profile">
+          <article class="panel">
+            <div class="panel-heading"><span class="feature-icon purple">⚙</span><h3>Administrator Profile &amp; Platform Info</h3></div>
+            <div id="adminProfileDetails" class="profile-grid"></div>
+            <hr>
+            <div id="adminSettingsInfo" class="stack-list"></div>
+          </article>
+        </section>
+      </div>
+
+      <!-- STUDENT VIEWS -->
+      <div id="studentViews" class="hidden">
+        <section class="portal-view" id="view-student-overview">
+          <div id="studentLowAttendanceAlert" class="alert-banner hidden" role="alert"></div>
+          <div class="kpi-grid">
+            <article class="kpi-card"><small>Overall Attendance</small><strong id="stuKpiPct">0%</strong><span class="kpi-meta" id="stuKpiStatus">No classes recorded</span></article>
+            <article class="kpi-card"><small>Classes Conducted</small><strong id="stuKpiTotal">0</strong><span class="kpi-meta">Across enrolled subjects</span></article>
+            <article class="kpi-card"><small>Classes Attended</small><strong id="stuKpiPresent" class="text-green">0</strong><span class="kpi-meta">Present sessions</span></article>
+            <article class="kpi-card"><small>Total Absences</small><strong id="stuKpiAbsent" class="text-red">0</strong><span class="kpi-meta">Absent sessions</span></article>
+          </div>
+
+          <div class="portal-two-col">
+            <article class="panel">
+              <div class="panel-heading"><span class="feature-icon blue">◫</span><h3>Subject-Wise Progress</h3></div>
+              <div id="studentOverviewSubjects" class="stack-list">Loading subjects...</div>
+            </article>
+            <article class="panel">
+              <div class="panel-heading"><span class="feature-icon orange">◈</span><h3>Latest Campus Notices</h3></div>
+              <div id="studentOverviewNotices" class="stack-list">Loading notices...</div>
+            </article>
+          </div>
+          <article class="panel" style="margin-top:18px">
+            <div class="panel-heading"><span class="feature-icon green">✳</span><h3>Upcoming Events</h3></div>
+            <div id="studentOverviewEvents" class="stack-list">Loading events...</div>
+          </article>
+        </section>
+
+        <section class="portal-view hidden" id="view-student-subjects">
+          <article class="panel">
+            <div class="panel-heading"><span class="feature-icon blue">◫</span><h3>My Enrolled Subjects Attendance</h3></div>
+            <div id="studentSubjectsGrid" class="subject-cards-grid">Loading subject attendance...</div>
+          </article>
+        </section>
+
+        <section class="portal-view hidden" id="view-student-history">
+          <article class="panel">
+            <div class="panel-toolbar">
+              <div><h3>My Attendance History</h3><p class="muted-sub">Read-only record of your attendance filtered by subject and date range.</p></div>
+            </div>
+            <div class="filter-bar">
+              <select id="stuHistorySubjectFilter" aria-label="Filter by subject"><option value="">All Subjects</option></select>
+              <input id="stuHistoryStartDate" type="date" aria-label="Start date">
+              <input id="stuHistoryEndDate" type="date" aria-label="End date">
+              <button type="button" class="button secondary-button compact-button" id="applyStuHistoryBtn">Filter</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Date</th><th>Subject</th><th>Status</th></tr></thead>
+                <tbody id="studentHistoryBody"><tr><td colspan="3">Loading attendance history...</td></tr></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <section class="portal-view hidden" id="view-student-notices">
+          <article class="panel">
+            <div class="panel-toolbar">
+              <div><h3>Campus Notices</h3><p class="muted-sub">Announcements for all students and your enrolled subjects.</p></div>
+            </div>
+            <div class="filter-bar">
+              <input id="stuNoticeSearch" type="search" placeholder="Search notices...">
+              <select id="stuNoticeSubjectFilter"><option value="">All Relevant Subjects</option></select>
+              <select id="stuNoticePriorityFilter">
+                <option value="">All Priorities</option>
+                <option value="urgent">Urgent</option>
+                <option value="important">Important</option>
+                <option value="normal">Normal</option>
+              </select>
+            </div>
+            <div id="studentNoticeList">Loading notices...</div>
+          </article>
+        </section>
+
+        <section class="portal-view hidden" id="view-student-events">
+          <article class="panel">
+            <div class="panel-toolbar">
+              <div><h3>Campus Events</h3><p class="muted-sub">Upcoming &amp; completed events open to you.</p></div>
+            </div>
+            <div class="filter-bar">
+              <input id="stuEventSearch" type="search" placeholder="Search events...">
+              <select id="stuEventCategoryFilter">
+                <option value="">All Categories</option>
+                <option value="Academic">Academic</option>
+                <option value="Workshop">Workshop</option>
+                <option value="Seminar">Seminar</option>
+                <option value="Competition">Competition</option>
+                <option value="Sports">Sports</option>
+                <option value="General">General</option>
+              </select>
+              <select id="stuEventStatusFilter">
+                <option value="all">All Status</option>
+                <option value="upcoming">Upcoming</option>
+                <option value="completed">Completed</option>
+              </select>
+            </div>
+            <div id="studentEventList">Loading events...</div>
+          </article>
+        </section>
+
+        <section class="portal-view hidden" id="view-student-profile">
+          <article class="panel">
+            <div class="panel-heading"><span class="feature-icon purple">♙</span><h3>Student Profile &amp; Enrolled Subjects</h3></div>
+            <div id="studentProfileDetails" class="profile-grid"></div>
+            <hr>
+            <h4 class="section-sub">Enrolled Subjects</h4>
+            <div id="studentProfileSubjects" class="chip-list"></div>
+          </article>
+        </section>
+      </div>
+    </div>
   </div>
 </section>
 </main>
+
+<div id="portalModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3 id="modalTitle">Details</h3>
+      <button type="button" class="modal-close" id="modalCloseBtn" aria-label="Close modal">✕</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
 
 <footer><a class="logo footer-logo" href="#home"><span class="logo-mark">C</span> Campus<span>Connect</span></a><p>Smart Campus Management Portal</p><p>INT333 · DevOps Advanced Configuration Management</p><small>© 2026 CampusConnect. Built for a smarter campus.</small></footer>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>

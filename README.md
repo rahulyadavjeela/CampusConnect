@@ -32,8 +32,8 @@ flowchart TD
 
 | Layer | Technology | Purpose |
 |---|---|---|
-| Frontend | HTML5, CSS3, Vanilla JavaScript | Campus portal UI, auth flows, admin & student dashboards |
-| Backend | Node.js 22, Express 5 | REST API, static hosting, JWT + bcrypt RBAC, Nodemailer verification |
+| Frontend | HTML5, CSS3, Vanilla JavaScript | Campus portal UI, session persistence (`/api/me`), auth flows, admin & student dashboards |
+| Backend | Node.js 22, Express 5 | REST API, static hosting, JWT + bcrypt RBAC, rate limiting, origin-restricted CORS, Nodemailer verification |
 | Database | SQLite (`better-sqlite3`, WAL mode) | Persistent student, attendance, notice, event, and verification records |
 | Containerization | Multi-stage Dockerfile, Docker Compose v2 | Isolated runtime with `HEALTHCHECK` and host-mounted database |
 | Reverse Proxy | Nginx 1.24 | Public port 80 entry point proxying to `127.0.0.1:5000` |
@@ -74,6 +74,11 @@ CampusConnect/
 │   ├── script.js                          # Frontend API integration & RBAC UI logic
 │   └── style.css                          # Responsive portal styling
 ├── database/                              # Local SQLite database directory
+├── CampusConnect_Final_Presentation.pptx  # Editable 14-slide project & viva deck
+├── CAMPUSCONNECT_FINAL_REPORT.md          # Complete technical & DevOps report
+├── CAMPUSCONNECT_DEMO_GUIDE.md            # Live demonstration walkthrough & commands
+├── CAMPUSCONNECT_VIVA_QUESTIONS.md        # Viva Q&A covering stack & DevOps tools
+├── CAMPUSCONNECT_FINAL_TEST_REPORT.md     # Executed local & production test evidence
 └── deployment/
     ├── PROJECT_VERIFICATION.md            # Executed checks & verification evidence
     ├── ansible/
